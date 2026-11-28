@@ -1,0 +1,174 @@
+---
+import Site from "../layouts/Site.astro"
+import SplitTitle from "../components/SplitTitle.astro"
+import SubmitButton from "../components/SubmitButton.astro"
+
+// Questionnaire de brief identité visuelle. Lien client : /brief?client=AMTOY%20Events%20Planner
+type Q = { name: string; label: string; ph?: string; kind?: "text" | "area" | "chips"; options?: string[]; req?: boolean }
+const sections: { n: string; title: string; intro: string; qs: Q[] }[] = [
+    {
+        n: "01", title: "Votre activité", intro: "Pour comprendre ce que vous faites et pour qui.",
+        qs: [
+            { name: "Activite", label: "Que proposez-vous ? Quelle prestation compte le plus pour vous ?", ph: "Mariages, anniversaires, événements d'entreprise…", kind: "area", req: true },
+            { name: "Clients", label: "Qui sont vos clients idéaux ?", ph: "Âge, style, budget, région…", kind: "area", req: true },
+            { name: "Difference", label: "Qu'est-ce qui vous différencie des autres ?", kind: "area" },
+            { name: "Histoire", label: "L'histoire de votre marque, et ce que signifie son nom", kind: "area" },
+            { name: "Concurrents", label: "2 ou 3 concurrents ou confrères que vous connaissez", ph: "Noms, comptes Instagram ou sites", kind: "text" },
+            { name: "Trois_mots", label: "En 3 mots, comment voulez-vous que vos clients vous décrivent ?", ph: "Rassurante, élégante, attentive…", kind: "text", req: true },
+        ],
+    },
+    {
+        n: "02", title: "Votre image", intro: "Vos goûts, ce que vous aimez et ce que vous voulez éviter.",
+        qs: [
+            { name: "Logo_retenu", label: "Logo retenu", ph: "Ex. proposition n°2", kind: "text" },
+            { name: "Logo_avis", label: "Ce qui vous plaît dans ce logo, et un détail à changer ?", kind: "area" },
+            { name: "Ambiance", label: "Les ambiances qui vous ressemblent (plusieurs choix possibles)", kind: "chips", options: ["Romantique", "Chic et épuré", "Luxe", "Bohème", "Moderne", "Naturel", "Joyeux et coloré", "Intemporel"] },
+            { name: "Couleurs", label: "Couleurs : le noir et blanc avec une touche dorée vous convient ? Une couleur à éviter ?", kind: "area" },
+            { name: "Inspirations", label: "3 marques, comptes Instagram ou sites dont vous aimez l'image", ph: "Liens ou noms, dans votre métier ou non", kind: "area" },
+            { name: "A_eviter", label: "Ce que vous n'aimez pas du tout", ph: "Couleurs, styles, polices…", kind: "area" },
+            { name: "Slogan", label: "Votre slogan (à garder, modifier ou créer)", ph: "Votre tranquillité, notre objectif", kind: "text" },
+        ],
+    },
+    {
+        n: "03", title: "Vos supports", intro: "Cartes de visite et réseaux sociaux.",
+        qs: [
+            { name: "Carte_infos", label: "Les informations à mettre sur vos cartes de visite", ph: "Nom, fonction, téléphone, e-mail, Instagram, site, adresse…", kind: "area" },
+            { name: "Reseaux", label: "Les réseaux sociaux où vous êtes active", kind: "chips", options: ["Instagram", "Facebook", "TikTok", "Pinterest", "LinkedIn"] },
+            { name: "Finitions", label: "Des finitions d'impression particulières ?", kind: "chips", options: ["Dorure", "Papier texturé", "Gaufrage", "Coins arrondis", "Je ne sais pas encore"] },
+            { name: "Imprimeur", label: "Avez-vous déjà un imprimeur ?", ph: "Nom ou « non »", kind: "text" },
+        ],
+    },
+    {
+        n: "04", title: "Pratique", intro: "Pour organiser la suite.",
+        qs: [
+            { name: "Date_importante", label: "Une date importante à respecter ?", ph: "Salon, lancement, saison des mariages…", kind: "text" },
+            { name: "Photos", label: "Lien vers vos photos d'événements", ph: "WeTransfer, Google Drive, Dropbox…", kind: "text" },
+            { name: "Remarques", label: "Autre chose à me dire ?", kind: "area" },
+        ],
+    },
+]
+---
+<Site title="Questionnaire de brief — ruah studio" description="Questionnaire de brief pour votre identité visuelle." noindex>
+    <header class="chd w">
+        <div class="r1"><p class="t-label">// Questionnaire de brief</p><p class="t-label accent">10 minutes environ</p></div>
+        <SplitTitle text="Votre marque" class="big" y={60} blur={12} dur={1} step={0.03} delay={0.1} />
+        <div class="r2">
+            <p class="t-lead lede">Vos réponses me permettent de créer une identité qui vous ressemble vraiment. Pas besoin de longues phrases : quelques mots suffisent. Seules les questions marquées d'un astérisque sont obligatoires.</p>
+            <p class="t-label c-mid">Grace Othmane · ruah studio</p>
+        </div>
+    </header>
+
+    <form class="w bf" name="brief" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/merci">
+        <input type="hidden" name="form-name" value="brief" />
+        <p class="sr-only"><label>Ne pas remplir <input name="bot-field" /></label></p>
+
+        <section class="row">
+            <div class="aside"><p class="t-label accent">00</p><h2 class="t-h2">Vous</h2></div>
+            <div class="fields">
+                <div class="two">
+                    <label class="f"><span class="t-label c-mid">Nom et prénom *</span><input name="Nom" type="text" required /></label>
+                    <label class="f"><span class="t-label c-mid">E-mail *</span><input name="Email" type="email" required /></label>
+                </div>
+                <label class="f"><span class="t-label c-mid">Nom de la marque *</span><input name="Marque" id="marque" type="text" required /></label>
+            </div>
+        </section>
+
+        {sections.map((s) => (
+            <section class="row">
+                <div class="aside"><p class="t-label accent">{s.n}</p><h2 class="t-h2">{s.title}</h2><p class="t-body c-mid">{s.intro}</p></div>
+                <div class="fields">
+                    {s.qs.map((q) => q.kind === "chips" ? (
+                        <fieldset class="f"><legend class="t-label c-mid">{q.label}</legend>
+                            <div class="chips">{q.options!.map((o) => (<label class="chip"><input type="checkbox" name={q.name} value={o} /><span>{o}</span></label>))}</div>
+                        </fieldset>
+                    ) : (
+                        <label class="f"><span class="t-label c-mid">{q.label}{q.req ? " *" : ""}</span>
+                            {q.kind === "area"
+                                ? <textarea name={q.name} placeholder={q.ph} required={q.req} />
+                                : <input name={q.name} type="text" placeholder={q.ph} required={q.req} />}
+                        </label>
+                    ))}
+                </div>
+            </section>
+        ))}
+
+        <div class="send"><SubmitButton label="Envoyer mes réponses" /><p class="t-label c-mid ok" hidden>Merci ! Vos réponses sont bien arrivées.</p></div>
+    </form>
+</Site>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const form = document.querySelector<HTMLFormElement>("form[name=brief]")
+        if (!form || form.dataset.ready) return
+        form.dataset.ready = "1"
+        // Pré-remplit la marque depuis le lien : /brief?client=…
+        const client = new URLSearchParams(location.search).get("client")
+        const marque = form.querySelector<HTMLInputElement>("#marque")
+        if (client && marque) marque.value = client
+        const btn = form.querySelector<HTMLButtonElement>("button[type=submit]")!
+        const lbl = btn.querySelector(".lbl")!
+        const code = btn.querySelector(".code")!
+        const set = (state: string, text: string, c: string) => { btn.dataset.state = state; lbl.textContent = text; code.textContent = c }
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault()
+            set("pending", "Envoi en cours…", "ENV-01")
+            try {
+                // Plusieurs choix d'une même question : regroupés en une seule réponse
+                const fd = new FormData(form), out = new URLSearchParams()
+                for (const k of new Set(fd.keys())) out.append(k, fd.getAll(k).join(", "))
+                const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: out.toString() })
+                if (!r.ok) throw new Error(String(r.status))
+                set("success", "Réponses envoyées", "OK")
+                form.querySelector<HTMLElement>(".ok")!.hidden = false
+            } catch {
+                set("error", "Échec de l’envoi, réessayez", "ERR")
+                setTimeout(() => set("", btn.dataset.label || "", "ENV-01"), 4000)
+            }
+        })
+    })
+</script>
+
+<style>
+    .w { width: 100%; max-width: 1600px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
+    .chd { padding-top: 72px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 36px; overflow: clip; }
+    .r1 { display: flex; justify-content: space-between; align-items: center; }
+    .chd :global(.big) { width: 100%; font-family: var(--f-display); font-variation-settings: "opsz" 72; font-size: 240px; font-weight: 900; letter-spacing: -0.01em; line-height: 0.84em; text-transform: uppercase; color: var(--high); }
+    .r2 { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid var(--line); padding-top: 24px; gap: 16px; }
+    .lede { flex: 1 1 0; max-width: 640px; }
+    .bf { padding-bottom: 160px; display: flex; flex-direction: column; }
+    .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; align-items: start; padding: 64px 0; border-top: 1px solid var(--line); }
+    .aside { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 96px; }
+    .fields { grid-column: span 2; display: flex; flex-direction: column; gap: 28px; }
+    .two { display: flex; gap: 24px; width: 100%; }
+    .two .f { flex: 1 1 0; min-width: 0; }
+    .f { display: flex; flex-direction: column; gap: 10px; width: 100%; border: 0; padding: 0; margin: 0; min-width: 0; }
+    .f legend { padding: 0; margin-bottom: 10px; }
+    .f input[type="text"], .f input[type="email"], .f textarea { width: 100%; height: 56px; padding: 16px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); color: var(--high); font-family: var(--f-body); font-size: 16px; line-height: 1.4em; outline: none; appearance: none; -webkit-appearance: none; }
+    .f textarea { height: 120px; resize: vertical; }
+    .f input::placeholder, .f textarea::placeholder { color: var(--low); }
+    .f input:focus, .f textarea:focus { border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { position: relative; cursor: pointer; }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip span { display: inline-block; padding: 12px 18px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--mid); font-family: var(--f-body); font-size: 15px; transition: all .2s var(--ease); }
+    .chip:hover span { border-color: var(--high); color: var(--high); }
+    .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .send { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 48px; border-top: 1px solid var(--line); }
+    @media (max-width: 1199.98px) {
+        .w { padding-left: 24px; padding-right: 24px; }
+        .chd :global(.big) { font-size: 150px; }
+        .r2 { flex-wrap: wrap; }
+    }
+    @media (max-width: 809.98px) {
+        .w { padding-left: 20px; padding-right: 20px; }
+        .chd { padding-top: 48px; padding-bottom: 48px; }
+        .r1 { flex-direction: column; align-items: flex-start; gap: 8px; }
+        .chd :global(.big) { font-size: 72px; }
+        .r2 { flex-direction: column; align-items: flex-start; }
+        .row { display: flex; flex-direction: column; gap: 28px; padding: 48px 0; }
+        .aside { position: static; }
+        .fields { width: 100%; }
+        .two { flex-direction: column; gap: 28px; }
+    }
+</style>
