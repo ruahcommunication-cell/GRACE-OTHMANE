@@ -107,8 +107,9 @@ void main() {
         float sideFade = smoothstep(0.0, 0.12, tuv.x) * smoothstep(0.0, 0.12, 1.0 - tuv.x) * smoothstep(0.0, 0.06, tuv.y);
         h.a *= sideFade;
 
-        float hCover = smoothstep(0.05, 0.6, h.a);
-        float ba = b.a * fade * uHasBase * inX * (1.0 - mask * uHasHover * hCover);
+        // Les deux portraits n'ont pas la même silhouette : dans la zone révélée, on efface
+        // entièrement le portrait de base pour ne jamais voir les deux images à la fois.
+        float ba = b.a * fade * uHasBase * inX * (1.0 - mask * uHasHover);
         acc = vec4(b.rgb * ba, ba) + acc * (1.0 - ba);
 
         float ha = h.a * fade * inX * mask * uHasHover;
