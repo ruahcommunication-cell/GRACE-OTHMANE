@@ -150,7 +150,14 @@ export default function HoloImage(props: Props) {
             if (disposed) return
             try {
                 gl.bindTexture(gl.TEXTURE_2D, tex)
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+                gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+                // Canvas 2D intermédiaire : évite l'image rayée de Safari (Mac et iPhone)
+                const c2 = document.createElement("canvas")
+                c2.width = img.naturalWidth
+                c2.height = img.naturalHeight
+                const cx2 = c2.getContext("2d")
+                if (cx2) { cx2.drawImage(img, 0, 0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2) }
+                else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
                 aspect = img.naturalWidth / img.naturalHeight
                 loaded = true
                 startReveal()

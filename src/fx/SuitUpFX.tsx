@@ -224,7 +224,14 @@ export default function SuitUpFX(props: Props) {
                     gl.activeTexture(gl.TEXTURE0 + unit)
                     gl.bindTexture(gl.TEXTURE_2D, tex)
                     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
-                    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+                    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+                    // Passe par un canvas 2D : Safari (Mac et iPhone) peut envoyer à WebGL une image rayée sinon
+                    const c = document.createElement("canvas")
+                    c.width = img.naturalWidth
+                    c.height = img.naturalHeight
+                    const cx = c.getContext("2d")
+                    if (cx) { cx.drawImage(img, 0, 0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c) }
+                    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
                     onReady(img)
                 } catch {}
             }
