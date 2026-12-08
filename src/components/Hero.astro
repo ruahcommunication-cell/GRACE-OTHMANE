@@ -130,5 +130,11 @@ const p = {
         .bottom { flex-direction: column; align-items: flex-start; gap: 29.2px; }
         .intro { width: 100%; max-width: 320px; }
         .meter { width: 100%; }
+        /* Sur téléphone, le nom descend au niveau du cou pour laisser le visage dégagé */
+        .col { justify-content: flex-end; padding-top: 0; padding-bottom: max(calc(22vh + 24px), 200px); }
+        .nm { font-size: 80px; }
     }
+    /* Contour blanc autour de OTHMANE en mode sombre ; il disparaît en mode clair */
+    .n2 { opacity: 1; text-shadow: 2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff, 1.5px 1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px -1.5px 0 #fff; transition: text-shadow .45s ease; }
+    :global(html.ruah-ivory) .n2 { opacity: 0.92; text-shadow: none; }
 </style>
