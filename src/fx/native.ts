@@ -40,7 +40,8 @@ export function originScrub(root: HTMLElement) {
     let last: number[] = []
     const split = (p: HTMLElement) => {
         para = p
-        baseColor = getComputedStyle(p).color
+        // Variables CSS plutôt que la couleur calculée : le texte suit le changement de thème (sombre / clair)
+        baseColor = "var(--high)"
         words = []
         const textNodes: Text[] = []
         const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
@@ -58,7 +59,7 @@ export function originScrub(root: HTMLElement) {
                 span.style.cssText = "display:inline-block;margin-right:0.24em;will-change:transform,opacity;transition:color 0.3s ease;opacity:0.14;transform:translate3d(0, 0.12em, 0)"
                 if (hot) span.style.color = baseColor
                 frag.appendChild(span)
-                words.push({ el: span, hot, color: cs.color })
+                words.push({ el: span, hot, color: "var(--accent)" })
             }
             t.replaceWith(frag)
         }
@@ -79,7 +80,7 @@ export function originScrub(root: HTMLElement) {
             const fill = named(root, "Progress Fill")
             const stops = namedAll(root, "Stop")
             const onColor = baseColor
-            const offColor = withAlpha(baseColor, 0.33)
+            const offColor = "color-mix(in srgb, var(--high) 33%, transparent)"
             const prog = pinnedProgress(root)
             const red = reduced.matches
             cur = red ? prog : cur + (prog - cur) * Math.min(1, dt * 8)
@@ -92,7 +93,7 @@ export function originScrub(root: HTMLElement) {
                 w.el.style.transform = red ? "none" : `translate3d(0, ${(1 - level) * 0.12}em, 0)`
                 if (w.hot) {
                     w.el.style.color = level > 0.5 ? w.color : baseColor
-                    w.el.style.textShadow = level > 0.5 ? `0 0 ${18 * level}px ${withAlpha(w.color, 0.4)}` : "none"
+                    w.el.style.textShadow = level > 0.5 ? `0 0 ${18 * level}px color-mix(in srgb, ${w.color} 40%, transparent)` : "none"
                 }
             })
             const sp = clamp01((cur - 0.05) / 0.75)
