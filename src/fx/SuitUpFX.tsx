@@ -430,9 +430,18 @@ export default function SuitUpFX(props: Props) {
             }
         }
         document.addEventListener("visibilitychange", onVisibility)
+        // Dès qu'on clique vers une autre page, on arrête l'animation : sur mobile elle occupait
+        // le processeur et retardait l'affichage de la page suivante.
+        const onLeave = () => {
+            disposed = true
+            if (raf) cancelAnimationFrame(raf)
+            raf = 0
+        }
+        document.addEventListener("astro:before-preparation", onLeave)
         raf = requestAnimationFrame(frame)
 
         return () => {
+            document.removeEventListener("astro:before-preparation", onLeave)
             disposed = true
             if (raf) cancelAnimationFrame(raf)
             window.clearTimeout(revealTimer)

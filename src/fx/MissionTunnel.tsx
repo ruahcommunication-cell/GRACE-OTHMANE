@@ -404,9 +404,17 @@ export default function MissionTunnel(props: Props) {
             }
         }
         document.addEventListener("visibilitychange", onVis)
+        // Arrêt immédiat quand on part vers une autre page (libère le processeur sur mobile)
+        const onLeave = () => {
+            disposed = true
+            if (raf) cancelAnimationFrame(raf)
+            raf = 0
+        }
+        document.addEventListener("astro:before-preparation", onLeave)
         raf = requestAnimationFrame(frame)
 
         return () => {
+            document.removeEventListener("astro:before-preparation", onLeave)
             disposed = true
             if (raf) cancelAnimationFrame(raf)
             ro.disconnect()
