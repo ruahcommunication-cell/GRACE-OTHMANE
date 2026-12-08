@@ -16,7 +16,7 @@ interface Props {
     compactFooter?: boolean
     noindex?: boolean
 }
-const { title, description, image = "/og/hello.jpg", navOffset = true, compactFooter = true, noindex = false } = Astro.props
+const { title, description, image = "/og/polaroids.jpg", navOffset = true, compactFooter = true, noindex = false } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImage = new URL(fx(image), Astro.site).toString()
 ---
