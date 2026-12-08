@@ -20,7 +20,7 @@ const isCurrent = (h: string) => path === h || (h === "/work" && path.startsWith
         </a>
         <div class="actions">
             <div class="links">
-                {links.map((l) => <a href={l.href} class:list={["t-nav", "navlink", { current: isCurrent(l.href) }]} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a>)}
+                {links.map((l) => <a href={l.href} data-astro-prefetch="load" class:list={["t-nav", "navlink", { current: isCurrent(l.href) }]} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a>)}
             </div>
             <ThemeToggle client:load />
             <button class="menu-btn" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-drawer">
@@ -29,7 +29,7 @@ const isCurrent = (h: string) => path === h || (h === "/work" && path.startsWith
         </div>
     </div>
     <div class="drawer" id="nav-drawer">
-        {links.map((l) => <a href={l.href} class:list={["t-menu-link", "navlink", { current: isCurrent(l.href) }]} data-close>{l.label}</a>)}
+        {links.map((l) => <a href={l.href} data-astro-prefetch="load" class:list={["t-menu-link", "navlink", { current: isCurrent(l.href) }]} data-close>{l.label}</a>)}
         <div class="spacer"></div>
         <div class="menu-contact">
             <p class="t-label accent">// Démarrer un projet</p>

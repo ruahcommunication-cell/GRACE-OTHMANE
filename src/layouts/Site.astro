@@ -77,7 +77,14 @@ const ogImage = new URL(fx(image), Astro.site).toString()
     <script>
         import { appear } from "../fx/native"
         document.addEventListener("astro:page-load", appear)
+        // Dès le clic vers une autre page, on efface tout de suite la page actuelle
+        // (sinon la photo de l'accueil restait affichée le temps que la page suivante arrive).
+        document.addEventListener("astro:before-preparation", () => document.documentElement.classList.add("ruah-leaving"))
+        document.addEventListener("astro:after-swap", () => document.documentElement.classList.remove("ruah-leaving"))
     </script>
+    <style is:global>
+        html.ruah-leaving main { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+    </style>
 </body>
 </html>
 
