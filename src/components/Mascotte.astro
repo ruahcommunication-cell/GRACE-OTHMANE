@@ -3,8 +3,8 @@
 ---
 <div id="ruah-mascotte" aria-live="polite" transition:persist="ruah-mascotte">
   <button id="ruah-m-btn" type="button" aria-label="Parler avec l'assistant de ruah studio">
-    <span id="ruah-m-siri"><i></i><i></i><i></i></span><span id="ruah-m-ring"></span>
-    <canvas id="ruah-m-cv" width="360" height="360"></canvas>
+    <span id="ruah-m-ring"></span>
+    <canvas id="ruah-m-cv" width="440" height="440"></canvas>
   </button>
   <div id="ruah-m-pill"><span id="ruah-m-dot"></span><span id="ruah-m-txt">Une question ? Parlez-moi</span></div>
   <button id="ruah-m-close" type="button" aria-label="Masquer l'assistant">×</button>
@@ -12,23 +12,18 @@
 <style is:global>
 #ruah-mascotte{position:fixed;right:24px;bottom:84px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:Switzer,Inter,system-ui,sans-serif}
 #ruah-mascotte.ruah-hidden{display:none}
-#ruah-m-btn{position:relative;width:120px;height:120px;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;box-shadow:none;overflow:visible;transform:scale(1);transition:transform .25s ease}
-#ruah-m-siri{position:absolute;inset:-20px;border-radius:50%;pointer-events:none;z-index:-1;--l:.15;transform:scale(calc(.9 + var(--l) * .32));opacity:calc(.6 + var(--l) * .4)}
-#ruah-m-siri i{position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen;filter:blur(calc(9px + var(--l) * 8px))}
-#ruah-m-siri i:nth-child(1){background:conic-gradient(from 0deg,#2f7bff,#8b5cf6,#ff3d7f,#ff5a1f,#00d4ff,#2f7bff)}
-#ruah-m-siri i:nth-child(2){inset:7px;border-radius:46% 54% 52% 48%/50% 44% 56% 50%;background:conic-gradient(from 180deg,#00d4ff,#ff3d7f,#2f7bff,#ff5a1f,#00d4ff)}
-#ruah-m-siri i:nth-child(3){inset:3px;border-radius:56% 44% 47% 53%/47% 56% 44% 53%;background:conic-gradient(from 90deg,#8b5cf6,#ff5a1f,#00d4ff,#ff3d7f,#8b5cf6)}
+#ruah-m-btn{position:relative;width:150px;height:150px;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;box-shadow:none;overflow:visible;transform:scale(1);transition:transform .25s ease}
 #ruah-m-btn:hover{transform:scale(1.05)}
-#ruah-m-cv{width:120px;height:120px;display:block;position:relative;background:transparent}
-#ruah-m-ring{position:absolute;inset:-3px;border-radius:50%;border:3px solid #ff5a1f;opacity:0;pointer-events:none}
+#ruah-m-cv{width:150px;height:150px;display:block;position:relative;background:transparent}
+#ruah-m-ring{position:absolute;inset:34px;border-radius:50%;border:3px solid #ff5a1f;opacity:0;pointer-events:none}
 @keyframes ruahPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 #ruah-m-pill{display:flex;align-items:center;gap:8px;background:#111;color:#f5efe3;border:1px solid rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;order:-1}
 #ruah-m-dot{width:8px;height:8px;border-radius:50%;background:#ff5a1f}
 #ruah-mascotte.speaking #ruah-m-dot,#ruah-mascotte.listening #ruah-m-dot{animation:ruahBlink 1s infinite}
 @keyframes ruahBlink{50%{opacity:.25}}
-#ruah-m-close{position:absolute;right:-6px;bottom:96px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:14px;line-height:22px;cursor:pointer;opacity:0;transition:opacity .2s}
+#ruah-m-close{position:absolute;right:4px;bottom:120px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:14px;line-height:22px;cursor:pointer;opacity:0;transition:opacity .2s}
 #ruah-mascotte:hover #ruah-m-close{opacity:1}
-@media (max-width:600px){#ruah-mascotte{right:14px;bottom:76px}#ruah-m-btn,#ruah-m-cv{width:92px;height:92px}#ruah-m-pill{font-size:12px}#ruah-m-close{bottom:72px;opacity:1}}
+@media (max-width:600px){#ruah-mascotte{right:14px;bottom:76px}#ruah-m-btn,#ruah-m-cv{width:118px;height:118px}#ruah-m-pill{font-size:12px}#ruah-m-close{bottom:72px;opacity:1}}
 </style>
 <script is:inline type="module">
 (() => {
@@ -37,11 +32,10 @@
   const root = document.getElementById("ruah-mascotte");
   const cv = document.getElementById("ruah-m-cv"), ctx = cv.getContext("2d");
   const txt = document.getElementById("ruah-m-txt");
-  const siri = document.getElementById("ruah-m-siri"), blobs = Array.from(siri.children);
-  let lvl = 0.15, ang = [0, 120, 240], last = performance.now();
+  let lvl = 0.15, last = performance.now();
   let conv = null, mode = "idle", open = 0, t0 = performance.now();
   const setState = (s, label) => { root.classList.remove("idle", "connecting", "listening", "speaking"); root.classList.add(s); if (label) txt.textContent = label; };
-  const S = cv.width, C = S / 2, R = S * 0.4;
+  const S = cv.width, C = S / 2, R = S * 0.26;
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function blobPath(t, amp) {
@@ -72,12 +66,18 @@
     open += (target - open) * 0.45;
     const lt = mode === "speaking" ? Math.min(1, 0.4 + open / 10) : mode === "listening" ? Math.min(1, 0.28 + vin * 3) : root.classList.contains("connecting") ? 0.45 + 0.2 * Math.sin(t * 6) : 0.15 + 0.06 * Math.sin(t * 1.8);
     lvl += (lt - lvl) * 0.15;
-    siri.style.setProperty("--l", lvl.toFixed(3));
-    for (let k = 0; k < 3; k++) { ang[k] += dt * (k % 2 ? -1 : 1) * (35 + k * 22 + lvl * 280); blobs[k].style.transform = "rotate(" + ang[k].toFixed(1) + "deg)"; }
 
     // La bulle : plus l'IA parle fort, plus elle ondule
     const amp = 0.55 + lvl * 2.4 + open * 0.12, sp = 1 + lvl * 1.5, tt = t * sp;
     ctx.clearRect(0, 0, S, S);
+    // Halo irisé libre (formes rondes qui s'estompent, aucun carré)
+    ctx.globalCompositeOperation = "lighter";
+    const gl = 0.55 + lvl * 0.6;
+    spot(C + Math.cos(tt * 0.6) * R * 0.45, C + Math.sin(tt * 0.7) * R * 0.4, R * (1.35 + lvl * 0.35), "rgba(47,123,255," + (0.26 * gl) + ")");
+    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.5, C + Math.sin(tt * 0.9 + 1) * R * 0.45, R * (1.3 + lvl * 0.35), "rgba(255,61,160," + (0.24 * gl) + ")");
+    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.5, C + Math.sin(tt * 0.6 + 3) * R * 0.5, R * (1.2 + lvl * 0.35), "rgba(139,92,246," + (0.2 * gl) + ")");
+    spot(C + Math.cos(tt * 0.4 + 1) * R * 0.45, C + Math.sin(tt * 0.5 + 2) * R * 0.5, R * (1.15 + lvl * 0.35), "rgba(255,122,40," + (0.18 * gl) + ")");
+    ctx.globalCompositeOperation = "source-over";
     ctx.save();
     blobPath(tt, amp);
     ctx.fillStyle = "#08070c"; ctx.fill();
