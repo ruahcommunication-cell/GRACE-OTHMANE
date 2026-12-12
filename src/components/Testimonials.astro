@@ -1,0 +1,98 @@
+---
+// Section « Ils m'ont fait confiance » de la page d'accueil : les avis clients en bulles de message.
+// Les avis viennent de src/content/testimonials ; seuls ceux qui ont "home": true s'affichent ici.
+import { getCollection } from "astro:content"
+
+const reviews = (await getCollection("testimonials"))
+    .filter((r) => r.data.home)
+    .sort((a, b) => a.data.order - b.data.order)
+    .slice(0, 3)
+const count = String(reviews.length).padStart(2, "0")
+---
+{reviews.length > 0 && (
+    <section class="trust" id="avis">
+        <div class="content">
+            <div class="header">
+                <div class="mh">
+                    <p class="t-mono accent">//</p>
+                    <p class="t-mono">Témoignages</p>
+                    <p class="t-mono c-low">{count} pièces à conviction</p>
+                </div>
+                <div class="title-row">
+                    <h2 class="t-h1">Ils m’ont fait confiance</h2>
+                    <p class="t-body intro">Ce que disent les marques qui m’ont confié leur identité.</p>
+                </div>
+                <div class="rule" aria-hidden="true"></div>
+            </div>
+            <div class="bubbles">
+                {reviews.map((r, i) => {
+                    const num = String(i + 1).padStart(2, "0")
+                    const quote = r.data.homeQuote || r.data.quote
+                    return (
+                        <figure class="item" data-appear style={`--ad:${i * 0.08}s`}>
+                            <blockquote class="bubble">
+                                <div class="top">
+                                    <p class="t-mono c-mid"><span class="accent">//</span> Témoin</p>
+                                    <span class="num" aria-hidden="true">{num}</span>
+                                </div>
+                                <p class="stars accent" role="img" aria-label="5 étoiles sur 5">★★★★★</p>
+                                <p class="t-lead quote">{quote}</p>
+                                <p class="t-mono accent seen">
+                                    Approuvé
+                                    <svg aria-hidden="true" width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7l4 4 8-9" /><path d="M9 11l2 1 9-10" /></svg>
+                                </p>
+                                <svg class="tail" aria-hidden="true" width="22" height="18" viewBox="0 0 22 18"><path d="M0 0h22C16 4 8 10 0 18z" /></svg>
+                            </blockquote>
+                            <figcaption class="who">
+                                <span class="avatar" aria-hidden="true">{r.data.name.charAt(0)}</span>
+                                <span class="meta">
+                                    <span class="name">{r.data.name}</span>
+                                    <span class="t-mono c-mid">{r.data.role}</span>
+                                </span>
+                            </figcaption>
+                        </figure>
+                    )
+                })}
+            </div>
+        </div>
+    </section>
+)}
+
+<style>
+    .trust { --bubble: color-mix(in srgb, var(--high) 12%, var(--bg)); width: 100%; padding: 140px 72px; overflow: clip; display: flex; justify-content: center; }
+    .content { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 56px; }
+    .header { display: flex; flex-direction: column; gap: 24px; }
+    .mh { display: flex; align-items: center; gap: 16px; }
+    .title-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; }
+    .intro { width: 360px; }
+    .rule { position: relative; height: 1px; background: var(--line); }
+    .rule::before { content: ""; position: absolute; left: 0; top: -1px; width: 120px; height: 3px; background: var(--accent); }
+
+    .bubbles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+    .item { margin: 0; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+    .bubble { flex: 1; position: relative; margin: 0; min-height: 300px; box-sizing: border-box; padding: 32px; background: var(--bubble); border-radius: 28px 28px 28px 6px; display: flex; flex-direction: column; gap: 16px; transition: transform .5s var(--ease); }
+    .item:hover .bubble { transform: translateY(-6px); }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .num { font-family: var(--f-display); font-size: 64px; font-weight: 900; line-height: 0.8; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+    .stars { margin: 0; font-size: 16px; letter-spacing: 4px; }
+    .quote { margin: 0; flex: 1; }
+    .seen { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 12px 0 0; }
+    .tail { position: absolute; left: 0; bottom: -16px; fill: var(--bubble); }
+    .who { display: flex; align-items: center; gap: 14px; padding-left: 4px; }
+    .avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface-raised); border: 1px solid var(--line-strong); font-family: var(--f-display); font-size: 22px; font-weight: 800; color: var(--high); }
+    .meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .name { font-family: var(--f-body); font-size: 16px; font-weight: 700; color: var(--high); }
+
+    @media (max-width: 1199.98px) {
+        .trust { padding: 120px 48px; }
+        .title-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+        .bubbles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 809.98px) {
+        .trust { padding: 96px 20px; }
+        .intro { width: 100%; }
+        .bubbles { grid-template-columns: 1fr; gap: 32px; }
+        .bubble { min-height: 0; padding: 24px; }
+        .num { font-size: 52px; }
+    }
+</style>

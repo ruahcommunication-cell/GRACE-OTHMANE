@@ -11,7 +11,6 @@ import { fx } from "../lib/asset"
 const exp = (await getCollection("experience")).sort((a, b) => a.data.order - b.data.order)
 const jobs = exp.filter((e) => e.data.categorie === "Expérience")
 const studies = exp.filter((e) => e.data.categorie === "Formation")
-const reviews = (await getCollection("testimonials")).sort((a, b) => a.data.order - b.data.order)
 const facts = [
     ["Alias", "Ruah studio"],
     ["Base", "Paris"],
@@ -53,21 +52,6 @@ const facts = [
         <div class="list">{studies.map((e) => <ExperienceRow period={e.data.period} role={e.data.role} company={e.data.company} />)}</div>
         {settings.cv && <div class="cv"><ArrowLink href={fx(settings.cv)} label="Télécharger mon CV" icon="download" target="_blank" /></div>}
     </section>
-
-    <section class="rec w te">
-        <div class="rh"><h2 class="t-h1">Avis clients</h2><p class="t-label accent">// Paroles de clients</p></div>
-        <div class="reports">
-            {reviews.map((r) => (
-                <article class="report">
-                    <div class="body"><p class="t-label accent">// ★★★★★</p><p class="t-lead">{r.data.quote}</p></div>
-                    <div class="author">
-                        {r.data.photo && <img class="photo" src={fx(r.data.photo)} alt="" />}
-                        <div class="meta"><h3 class="t-h3 accent">{r.data.name}</h3><p class="t-label">{r.data.role}</p></div>
-                    </div>
-                </article>
-            ))}
-        </div>
-    </section>
 </Site>
 <style>
     .w { width: 100%; max-width: 1600px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
@@ -84,17 +68,10 @@ const facts = [
     .rec { display: flex; flex-direction: column; gap: 48px; }
     .sr { padding-top: 40px; padding-bottom: 56px; }
     .fo { padding-top: 40px; padding-bottom: 140px; }
-    .te { padding-top: 40px; padding-bottom: 140px; }
     .rh { display: flex; justify-content: space-between; align-items: flex-end; }
     .list { width: 100%; }
     .cv { display: flex; }
-    .reports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .report { border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .5s var(--ease), background-color .5s var(--ease), box-shadow .5s var(--ease); }
-    .report:hover { transform: translateY(-6px); background: var(--surface); box-shadow: inset 0 2px 0 0 var(--accent); }
     .body { display: flex; flex-direction: column; gap: 24px; padding-bottom: 40px; }
-    .author { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--line); padding-top: 20px; }
-    .photo { width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--line); filter: grayscale(1); }
-    .meta { display: flex; flex-direction: column; gap: 8px; }
     @media (max-width: 1199.98px) {
         .w { padding-left: 24px; padding-right: 24px; }
         .pf { padding-top: 48px; padding-bottom: 100px; }
@@ -104,8 +81,6 @@ const facts = [
         .hint-d { display: none; } .hint-t { display: block; }
         .sr { padding-top: 120px; padding-bottom: 48px; }
         .fo { padding-top: 120px; padding-bottom: 120px; }
-        .te { padding-bottom: 120px; }
-        .reports { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 809.98px) {
         .w { padding-left: 20px; padding-right: 20px; }
@@ -116,9 +91,6 @@ const facts = [
         .rec { gap: 32px; }
         .sr { padding-top: 88px; }
         .fo { padding-top: 88px; }
-        .te { padding-bottom: 88px; }
         .rh { flex-direction: column; align-items: flex-start; gap: 12px; }
-        .reports { display: flex; flex-direction: column; gap: 12px; }
-        .report { padding: 20px; gap: 32px; }
     }
 </style>

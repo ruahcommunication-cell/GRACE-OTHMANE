@@ -46,6 +46,8 @@ const testimonials = defineCollection({
         quote: z.string(),
         photo: z.string().optional().default(""),
         order: z.coerce.number().default(99),
+        home: z.boolean().optional().default(false),
+        homeQuote: z.string().optional().default(""),
     }),
 })
 

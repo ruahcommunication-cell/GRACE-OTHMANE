@@ -2,6 +2,7 @@
 import Site from "../layouts/Site.astro"
 import Hero from "../components/Hero.astro"
 import Story from "../components/Story.astro"
+import Testimonials from "../components/Testimonials.astro"
 import MissionTunnel from "../fx/MissionTunnel"
 import Powers from "../fx/Powers"
 import "../styles/powers.css"
@@ -89,6 +90,8 @@ const powers = [
             </div>
         </div>
     </section>
+
+    <Testimonials />
 
     <Powers
         client:visible

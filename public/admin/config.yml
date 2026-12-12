@@ -92,6 +92,8 @@ collections:
       - { name: quote, label: "Avis (avec les guillemets « »)", widget: text }
       - { name: photo, label: Photo, widget: image, required: false }
       - { name: order, label: "Ordre (1 = en premier)", widget: number, value_type: int }
+      - { name: home, label: "Afficher sur la page d’accueil (3 maximum)", widget: boolean, default: false, required: false }
+      - { name: homeQuote, label: "Version courte pour l’accueil (facultatif)", widget: text, required: false }
 
   - name: settings
     label: Réglages
