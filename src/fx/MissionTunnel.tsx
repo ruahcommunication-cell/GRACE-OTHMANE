@@ -414,8 +414,11 @@ export default function MissionTunnel(props: Props) {
                 u.uFade.value = fade
                 u.uVel.value = reduced ? 0 : vel
                 u.uHover.value = pl.hover
-                const target = hovered === i ? Math.min(0.97, Math.max(0.03, hoverU)) : 0.5
-                pl.split += (target - pl.split) * Math.min(1, dt * 10)
+                // La barre suit le pointeur quand on survole la photo, et reste où on la laisse ensuite (pas de retour au milieu).
+                if (hovered === i) {
+                    const target = Math.min(0.97, Math.max(0.03, hoverU))
+                    pl.split += (target - pl.split) * Math.min(1, dt * 26)
+                }
                 u.uSplit.value = pl.split
                 u.uTime.value = time
                 pl.mesh.rotation.y = (narrow ? 0 : (pl.baseX > 0 ? -1 : 1) * 0.18) * (1 - focus)
