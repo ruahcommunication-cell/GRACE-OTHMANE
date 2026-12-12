@@ -13,6 +13,7 @@ const projects = defineCollection({
         duration: z.string().optional().default(""),
         cover: z.string(),
         coverAlt: z.string().optional().default(""),
+        croquis: z.string().optional().default(""),
         imageWide: z.string().optional().default(""),
         imageWideAlt: z.string().optional().default(""),
         imageTall: z.string().optional().default(""),

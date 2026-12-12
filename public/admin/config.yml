@@ -41,6 +41,7 @@ collections:
       - { name: duration, label: Durée, required: false }
       - { name: cover, label: "Image de couverture", widget: image }
       - { name: coverAlt, label: "Description de la couverture (accessibilité)", required: false }
+      - { name: croquis, label: "Croquis au crayon (barre avant / après sur la couverture)", widget: image, required: false }
       - { name: imageWide, label: "Visuel 02 (large)", widget: image, required: false }
       - { name: imageWideAlt, label: "Description du visuel 02", required: false }
       - { name: imageTall, label: "Visuel 03 (vertical)", widget: image, required: false }

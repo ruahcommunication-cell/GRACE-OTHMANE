@@ -2,6 +2,7 @@
 import Site from "../../layouts/Site.astro"
 import SplitTitle from "../../components/SplitTitle.astro"
 import HoloImage from "../../fx/HoloImage"
+import CompareSlider from "../../components/CompareSlider.astro"
 import { getProjects } from "../../lib/projects"
 import { fx } from "../../lib/asset"
 
@@ -29,7 +30,7 @@ const holo = { accent: undefined, colorAtRest: true, zoom: true }
             </div>
         </div>
     </header>
-    <div class="wrap2"><div class="frame cover"><HoloImage client:visible src={fx(d.cover)} alt={d.coverAlt} label="Visuel 01" {...holo} /></div></div>
+    <div class="wrap2"><div class="frame cover">{d.croquis ? <CompareSlider before={fx(d.croquis)} after={fx(d.cover)} alt={d.coverAlt} /> : <HoloImage client:visible src={fx(d.cover)} alt={d.coverAlt} label="Visuel 01" {...holo} />}</div></div>
     <section class="wrap2 brief">
         <div class="row3">
             <p class="t-label accent">// Le projet</p>

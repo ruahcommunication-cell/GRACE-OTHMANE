@@ -17,6 +17,7 @@ const items = projects.map((p) => ({
     year: String(p.data.year),
     link: `/work/${p.id}`,
     image: fx(p.data.cover),
+    croquis: p.data.croquis ? fx(p.data.croquis) : undefined,
 }))
 
 const videos = [

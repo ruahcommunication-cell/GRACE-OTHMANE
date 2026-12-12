@@ -10,6 +10,7 @@ export interface MissionItem {
     year: string
     link: string
     image?: string
+    croquis?: string
 }
 
 const MONO_STACK = "'JetBrains Mono', ui-monospace, monospace"
@@ -30,6 +31,10 @@ void main() {
 const PLANE_FRAG = `
 precision highp float;
 uniform sampler2D uTex;
+uniform sampler2D uTex2;
+uniform float uHas2;
+uniform float uSplit;
+uniform float uImgAspect2;
 uniform float uImgAspect;
 uniform float uPlaneAspect;
 uniform float uVel;
@@ -49,6 +54,12 @@ vec2 cover(vec2 uv) {
     return (uv - 0.5) * zoom + 0.5;
 }
 
+vec2 cover2(vec2 uv) {
+    vec2 s = vec2(1.0);
+    if (uImgAspect2 > uPlaneAspect) s.x = uPlaneAspect / uImgAspect2; else s.y = uImgAspect2 / uPlaneAspect;
+    return (uv - 0.5) * s + 0.5;
+}
+
 void main() {
     vec2 uv = cover(vUv);
     float shift = uVel * 0.014 + (1.0 - uFocus) * 0.004;
@@ -56,6 +67,11 @@ void main() {
     float g = texture2D(uTex, uv).g;
     float b = texture2D(uTex, uv - vec2(shift, 0.0)).b;
     vec3 col = vec3(r, g, b);
+    if (uHas2 > 0.5) {
+        vec3 sk = texture2D(uTex2, cover2(vUv)).rgb;
+        float left = 1.0 - step(uSplit, vUv.x);
+        col = mix(col, sk, left);
+    }
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
     vec3 mono = vec3(lum) * vec3(0.9, 0.95, 1.05);
     col = mix(mono * 0.82, col, uFocus);
@@ -64,6 +80,15 @@ void main() {
     float edge = min(e.x * uPlaneAspect, e.y);
     float frame = (1.0 - smoothstep(0.0, 0.012, edge)) * (0.35 + 0.65 * uHover);
     col = mix(col, uAccent, frame * uFocus);
+    if (uHas2 > 0.5) {
+        float dx = abs(vUv.x - uSplit) * uPlaneAspect;
+        float bar = 1.0 - smoothstep(0.0025, 0.005, dx);
+        vec2 kp = vec2((vUv.x - uSplit) * uPlaneAspect, vUv.y - 0.5);
+        float knob = 1.0 - smoothstep(0.045, 0.05, length(kp));
+        col = mix(col, uAccent, max(bar, knob));
+        float arrow = (1.0 - smoothstep(0.004, 0.008, abs(abs(kp.x) - 0.02 + abs(kp.y) * 0.6))) * step(abs(kp.y), 0.018) * step(0.006, abs(kp.x));
+        col = mix(col, uBg, arrow * knob);
+    }
     col = mix(uBg, col, uLoaded);
     col = mix(uBg, col, uFade);
     gl_FragColor = vec4(col, 1.0);
@@ -174,7 +199,7 @@ export default function MissionTunnel(props: Props) {
 
         const loader = new THREE.TextureLoader()
         loader.setCrossOrigin("anonymous")
-        type Plane = { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; baseX: number; z: number; hover: number }
+        type Plane = { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; baseX: number; z: number; hover: number; split: number }
         const planes: Plane[] = []
         const planeGeo = new THREE.PlaneGeometry(1, 1, 24, 8)
         for (let i = 0; i < N; i++) {
@@ -183,6 +208,10 @@ export default function MissionTunnel(props: Props) {
                 fragmentShader: PLANE_FRAG,
                 uniforms: {
                     uTex: { value: null },
+                    uTex2: { value: null },
+                    uHas2: { value: 0 },
+                    uSplit: { value: 0.5 },
+                    uImgAspect2: { value: 1.4 },
                     uImgAspect: { value: 1.5 },
                     uPlaneAspect: { value: 16 / 10 },
                     uVel: { value: 0 },
@@ -210,7 +239,18 @@ export default function MissionTunnel(props: Props) {
                     mat.uniforms.uLoaded.value = 1
                 })
             }
-            planes.push({ mesh, mat, baseX: 0, z: -i * SPACING, hover: 0 })
+            const sk = items[i]?.croquis
+            if (sk) {
+                loader.load(sk, (tex) => {
+                    if (disposed) return
+                    tex.colorSpace = THREE.SRGBColorSpace
+                    tex.minFilter = THREE.LinearFilter
+                    mat.uniforms.uTex2.value = tex
+                    mat.uniforms.uImgAspect2.value = tex.image.width / tex.image.height
+                    mat.uniforms.uHas2.value = 1
+                })
+            }
+            planes.push({ mesh, mat, baseX: 0, z: -i * SPACING, hover: 0, split: 0.5 })
         }
 
         let width = 1
@@ -361,6 +401,7 @@ export default function MissionTunnel(props: Props) {
             raycaster.setFromCamera(pointer, camera)
             const hits = pointerInStage ? raycaster.intersectObjects(planes.map((pl) => pl.mesh), false) : []
             hovered = hits.length ? hits[0].object.userData.index : -1
+            const hoverU = hits.length && hits[0].uv ? hits[0].uv.x : 0.5
             stage.style.cursor = hovered >= 0 ? "pointer" : "default"
 
             planes.forEach((pl, i) => {
@@ -373,6 +414,9 @@ export default function MissionTunnel(props: Props) {
                 u.uFade.value = fade
                 u.uVel.value = reduced ? 0 : vel
                 u.uHover.value = pl.hover
+                const target = hovered === i ? Math.min(0.97, Math.max(0.03, hoverU)) : 0.5
+                pl.split += (target - pl.split) * Math.min(1, dt * 10)
+                u.uSplit.value = pl.split
                 u.uTime.value = time
                 pl.mesh.rotation.y = (narrow ? 0 : (pl.baseX > 0 ? -1 : 1) * 0.18) * (1 - focus)
                 pl.mesh.visible = dz > 0.2
