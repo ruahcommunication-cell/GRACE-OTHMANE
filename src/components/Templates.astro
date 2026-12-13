@@ -12,7 +12,10 @@ const kit = {
         "Mode d’emploi inclus, export PDF prêt pour le client",
     ],
     formats: ["Figma", "Canva"],
-    prices: [{ label: "Version Canva", price: "19 €" }, { label: "Version Figma", price: "29 €" }],
+    prices: [
+        { id: "canva", label: "Version Canva", price: "19 €" },
+        { id: "figma", label: "Version Figma", price: "29 €" },
+    ],
     status: "Bientôt disponible",
     cta: { label: "Être prévenu de la sortie", href: "mailto:contact@graceothmane.fr?subject=Kit%20Identit%C3%A9%20Visuelle" },
     cover: "/assets/templates/kit-couverture.jpg",
@@ -22,6 +25,9 @@ const kit = {
         { src: "/assets/templates/kit-typographie.jpg", alt: "Page typographie du kit" },
     ],
 }
+// Le paiement s'active dès que la clé publique Stripe est définie sur Netlify (PUBLIC_STRIPE_KEY).
+const stripeKey = import.meta.env.PUBLIC_STRIPE_KEY ?? ""
+const live = Boolean(stripeKey)
 ---
 <section class="templates" id="templates">
     <div class="content">
@@ -54,16 +60,86 @@ const kit = {
                     {kit.includes.map((i) => <li class="t-small"><span class="dot"></span>{i}</li>)}
                 </ul>
                 <div class="prices">
-                    {kit.prices.map((p) => <div class="price"><p class="t-mono c-low">{p.label}</p><p class="t-h3">{p.price}</p></div>)}
+                    {kit.prices.map((p) => (
+                        <div class="price">
+                            <p class="t-mono c-low">{p.label}</p>
+                            <p class="t-h3">{p.price}</p>
+                            {live && <button type="button" class="buy t-mono" data-buy={p.id}>Acheter</button>}
+                        </div>
+                    ))}
                 </div>
-                <div class="foot">
-                    <p class="t-mono status"><span class="pulse"></span>{kit.status}</p>
-                    <ArrowLink href={kit.cta.href} label={kit.cta.label} />
-                </div>
+                {live ? (
+                    <p class="t-mono c-low secure">Paiement sécurisé par carte, directement sur cette page</p>
+                ) : (
+                    <div class="foot">
+                        <p class="t-mono status"><span class="pulse"></span>{kit.status}</p>
+                        <ArrowLink href={kit.cta.href} label={kit.cta.label} />
+                    </div>
+                )}
             </div>
         </article>
     </div>
+    {live && (
+        <dialog class="pay" id="kit-pay" data-key={stripeKey} aria-label="Paiement du kit">
+            <div class="pay-head">
+                <p class="t-mono" data-pay-title>Kit Identité Visuelle</p>
+                <button type="button" class="close t-mono" data-pay-close aria-label="Fermer">Fermer ✕</button>
+            </div>
+            <div class="pay-body"><div id="kit-checkout"></div><p class="t-mono c-low pay-msg" data-pay-msg></p></div>
+        </dialog>
+    )}
 </section>
+
+<script>
+    let stripeJs: Promise<any> | null = null
+    function loadStripe() {
+        stripeJs ??= new Promise((ok, ko) => {
+            const s = document.createElement("script")
+            s.src = "https://js.stripe.com/endive/stripe.js"
+            s.onload = () => ok((window as any).Stripe)
+            s.onerror = ko
+            document.head.appendChild(s)
+        })
+        return stripeJs
+    }
+    function init() {
+        const dlg = document.getElementById("kit-pay") as HTMLDialogElement | null
+        if (!dlg || dlg.dataset.init) return
+        dlg.dataset.init = "1"
+        const msg = dlg.querySelector<HTMLElement>("[data-pay-msg]")!
+        const title = dlg.querySelector<HTMLElement>("[data-pay-title]")!
+        let checkout: any = null
+        const close = () => { checkout?.destroy(); checkout = null; dlg.close() }
+        dlg.querySelector("[data-pay-close]")!.addEventListener("click", close)
+        dlg.addEventListener("cancel", (e) => { e.preventDefault(); close() })
+        document.querySelectorAll<HTMLButtonElement>("[data-buy]").forEach((b) =>
+            b.addEventListener("click", async () => {
+                const product = b.dataset.buy!
+                title.textContent = `Kit Identité Visuelle — ${product === "figma" ? "Figma" : "Canva"}`
+                msg.textContent = "Chargement du paiement…"
+                dlg.showModal()
+                try {
+                    const Stripe = await loadStripe()
+                    const stripe = Stripe(dlg.dataset.key)
+                    checkout?.destroy()
+                    checkout = await stripe.createEmbeddedCheckoutPage({
+                        fetchClientSecret: async () => {
+                            const r = await fetch("/api/kit-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product }) })
+                            const d = await r.json()
+                            if (!d.clientSecret) throw new Error(d.error || "Erreur")
+                            return d.clientSecret
+                        },
+                    })
+                    checkout.mount("#kit-checkout")
+                    msg.textContent = ""
+                } catch {
+                    msg.textContent = "Le paiement n’a pas pu se charger. Réessaie dans un instant ou écris-moi à contact@graceothmane.fr."
+                }
+            })
+        )
+    }
+    document.addEventListener("astro:page-load", init)
+</script>
 
 <style>
     .templates { width: 100%; padding: 140px 72px; display: flex; justify-content: center; }
@@ -88,6 +164,18 @@ const kit = {
     .dot { flex-shrink: 0; width: 6px; height: 6px; background: var(--accent); transform: translateY(-2px); }
     .prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .price { border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .price { position: relative; }
+    .buy { margin-top: 6px; padding: 12px 14px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; transition: transform .4s var(--ease); }
+    .buy:hover { transform: translateY(-2px); }
+    .secure { margin-top: auto; }
+    .pay { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line-strong); background: var(--surface); color: var(--high); overflow: auto; }
+    .pay::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
+    .pay-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .close { background: none; border: 0; color: var(--mid); cursor: pointer; }
+    .close:hover { color: var(--accent); }
+    .pay-body { padding: 16px; background: #fff; min-height: 200px; }
+    .pay-msg { color: #555; padding: 8px 4px; }
+    .pay-msg:empty { display: none; }
     .foot { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
     .status { display: flex; align-items: center; gap: 10px; color: var(--accent); }
     .pulse { width: 7px; height: 7px; border-radius: 7px; background: var(--accent); box-shadow: 0 0 10px 0 var(--accent); animation: pulse 1.8s ease-in-out infinite; }

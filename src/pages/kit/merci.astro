@@ -1,0 +1,65 @@
+---
+import Site from "../../layouts/Site.astro"
+import ArrowLink from "../../components/ArrowLink.astro"
+---
+<Site title="Merci pour ton achat — Grace Othmane | ruah studio" description="Ton Kit Identité Visuelle est prêt." noindex>
+    <section class="nf" id="kit-merci" data-state="loading">
+        <div class="inner">
+            <div class="st loading"><h1 class="t-display">Un instant…</h1><p class="t-lead lede">Je vérifie ton paiement.</p></div>
+
+            <div class="st ok">
+                <h1 class="t-display">Merci !</h1>
+                <p class="t-lead lede">Ton paiement est confirmé. Ouvre ton kit ci-dessous : une copie modifiable se crée dans ton compte <span data-tool>Canva</span>.</p>
+                <a class="btn" data-link href="#" target="_blank" rel="noreferrer">Ouvrir mon kit</a>
+                <p class="t-body lede">Garde cette page dans tes favoris : elle te redonne accès à ton kit à tout moment. Un reçu t’est envoyé par mail<span data-email></span>.</p>
+            </div>
+
+            <div class="st nolink">
+                <h1 class="t-display">Merci !</h1>
+                <p class="t-lead lede">Ton paiement est confirmé. Je t’envoie ton kit par mail très vite<span data-email></span>. Une question ? Écris-moi à contact@graceothmane.fr.</p>
+            </div>
+
+            <div class="st ko">
+                <h1 class="t-display">Paiement non confirmé.</h1>
+                <p class="t-lead lede">Le paiement n’a pas abouti ou ce lien n’est pas valide. Si tu as été débité, écris-moi à contact@graceothmane.fr avec ton reçu.</p>
+                <ArrowLink href="/#templates" label="Retour aux templates" />
+            </div>
+        </div>
+    </section>
+</Site>
+
+<script>
+    async function init() {
+        const root = document.getElementById("kit-merci")
+        if (!root || root.dataset.done) return
+        root.dataset.done = "1"
+        const id = new URLSearchParams(location.search).get("session_id")
+        const set = (s: string) => (root.dataset.state = s)
+        if (!id) return set("ko")
+        try {
+            const r = await fetch(`/api/kit-access?session_id=${encodeURIComponent(id)}`)
+            const d = await r.json()
+            if (d.status !== "complete") return set("ko")
+            if (d.email) root.querySelectorAll("[data-email]").forEach((el) => (el.textContent = ` à ${d.email}`))
+            if (!d.link) return set("nolink")
+            const a = root.querySelector<HTMLAnchorElement>("[data-link]")!
+            a.href = d.link
+            const tool = root.querySelector("[data-tool]")!
+            tool.textContent = d.product === "figma" ? "Figma" : "Canva"
+            set("ok")
+        } catch {
+            set("ko")
+        }
+    }
+    document.addEventListener("astro:page-load", init)
+</script>
+
+<style>
+    .nf { width: 100%; max-width: 1600px; margin: 0 auto; padding: 160px var(--gutter) 200px; }
+    .inner { display: flex; flex-direction: column; align-items: flex-start; }
+    .st { display: none; flex-direction: column; align-items: flex-start; gap: 32px; }
+    .nf[data-state="loading"] .loading, .nf[data-state="ok"] .ok, .nf[data-state="nolink"] .nolink, .nf[data-state="ko"] .ko { display: flex; }
+    .lede { max-width: 600px; }
+    .btn { display: inline-flex; align-items: center; padding: 16px 28px; background: var(--accent); color: var(--on-accent); font-family: var(--f-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; transition: transform .4s var(--ease); }
+    .btn:hover { transform: translateY(-2px); }
+</style>
