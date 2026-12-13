@@ -2,12 +2,15 @@
 // Liens privés : variables d'environnement Netlify KIT_CANVA_LINK et KIT_FIGMA_LINK.
 import Stripe from "stripe"
 
+// Accepte aussi l'orthographe « STRIPE_SECRETE_KEY » utilisée sur Netlify.
+const SECRET = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_SECRETE_KEY
+
 const LINKS = { canva: "KIT_CANVA_LINK", figma: "KIT_FIGMA_LINK" }
 
 export default async (req) => {
     const id = new URL(req.url).searchParams.get("session_id") || ""
-    if (!process.env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]+$/.test(id)) return Response.json({ status: "invalid" }, { status: 400 })
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+    if (!SECRET || !/^cs_[A-Za-z0-9_]+$/.test(id)) return Response.json({ status: "invalid" }, { status: 400 })
+    const stripe = new Stripe(SECRET)
     try {
         const s = await stripe.checkout.sessions.retrieve(id)
         if (s.status !== "complete" || s.payment_status !== "paid") return Response.json({ status: s.status })

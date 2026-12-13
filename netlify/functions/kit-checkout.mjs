@@ -2,6 +2,9 @@
 // Clé secrète : variable d'environnement Netlify STRIPE_SECRET_KEY (jamais dans le code).
 import Stripe from "stripe"
 
+// Accepte aussi l'orthographe « STRIPE_SECRETE_KEY » utilisée sur Netlify.
+const SECRET = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_SECRETE_KEY
+
 const PRODUCTS = {
     canva: { name: "Kit Identité Visuelle — version Canva", amount: 1900 },
     figma: { name: "Kit Identité Visuelle — version Figma", amount: 2900 },
@@ -9,7 +12,7 @@ const PRODUCTS = {
 
 export default async (req) => {
     if (req.method !== "POST") return new Response("Méthode non autorisée", { status: 405 })
-    if (!process.env.STRIPE_SECRET_KEY) return Response.json({ error: "Paiement non configuré" }, { status: 503 })
+    if (!SECRET) return Response.json({ error: "Paiement non configuré" }, { status: 503 })
 
     let body = {}
     try { body = await req.json() } catch {}
@@ -17,7 +20,7 @@ export default async (req) => {
     if (!product) return Response.json({ error: "Produit inconnu" }, { status: 400 })
 
     const origin = new URL(req.url).origin
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+    const stripe = new Stripe(SECRET)
     try {
         const session = await stripe.checkout.sessions.create({
             ui_mode: "embedded_page",
