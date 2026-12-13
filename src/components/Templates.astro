@@ -1,0 +1,103 @@
+---
+// Section « Templates » de l'accueil : ressources pour graphistes, placée avant les projets.
+import ArrowLink from "./ArrowLink.astro"
+
+const kit = {
+    name: "Kit Identité Visuelle",
+    text: "Une charte graphique prête à remplir pour présenter l’identité de vos clients avec un rendu pro, sans repartir de zéro.",
+    includes: [
+        "7 pages : couverture, mood board, logo, couleurs, typographie, mises en situation",
+        "Style neutre et épuré, facile à adapter à n’importe quelle marque",
+        "Couleurs et emplacements d’image modifiables en un clic",
+        "Mode d’emploi inclus, export PDF prêt pour le client",
+    ],
+    formats: ["Figma", "Canva"],
+    status: "Bientôt disponible",
+    cta: { label: "Être prévenu de la sortie", href: "mailto:contact@graceothmane.fr?subject=Kit%20Identit%C3%A9%20Visuelle" },
+    cover: "/assets/templates/kit-couverture.jpg",
+    thumbs: [
+        { src: "/assets/templates/kit-moodboard.jpg", alt: "Page mood board du kit" },
+        { src: "/assets/templates/kit-couleurs.jpg", alt: "Page couleurs du kit" },
+        { src: "/assets/templates/kit-typographie.jpg", alt: "Page typographie du kit" },
+    ],
+}
+---
+<section class="templates" id="templates">
+    <div class="content">
+        <div class="header">
+            <div class="mh">
+                <p class="t-mono accent">//</p>
+                <p class="t-mono">Templates</p>
+                <p class="t-mono c-low">01 kit</p>
+            </div>
+            <div class="title-row">
+                <h2 class="t-h1">Templates</h2>
+                <p class="t-body intro">Des ressources prêtes à l’emploi pour les graphistes, pensées depuis mon propre processus de branding.</p>
+            </div>
+        </div>
+
+        <article class="card" data-appear>
+            <div class="visuals">
+                <img class="cover" src={kit.cover} alt={`Couverture du ${kit.name}`} loading="lazy" width="1600" height="900" />
+                <div class="thumbs">
+                    {kit.thumbs.map((t) => <img src={t.src} alt={t.alt} loading="lazy" width="1600" height="900" />)}
+                </div>
+            </div>
+            <div class="info">
+                <div class="tags">
+                    {kit.formats.map((f) => <span class="t-mono tag">{f}</span>)}
+                </div>
+                <h3 class="t-h3">{kit.name}</h3>
+                <p class="t-body">{kit.text}</p>
+                <ul class="list">
+                    {kit.includes.map((i) => <li class="t-small"><span class="dot"></span>{i}</li>)}
+                </ul>
+                <div class="foot">
+                    <p class="t-mono status"><span class="pulse"></span>{kit.status}</p>
+                    <ArrowLink href={kit.cta.href} label={kit.cta.label} />
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<style>
+    .templates { width: 100%; padding: 140px 72px; display: flex; justify-content: center; }
+    .content { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 56px; }
+    .header { display: flex; flex-direction: column; gap: 24px; }
+    .mh { display: flex; align-items: center; gap: 16px; }
+    .title-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+    .intro { width: 360px; }
+
+    .card { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); border: 1px solid var(--line); background: var(--surface); }
+    .visuals { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-right: 1px solid var(--line); }
+    .visuals img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+    .cover { transition: transform .8s var(--ease); }
+    .card:hover .cover { transform: scale(1.015); }
+    .thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    .info { display: flex; flex-direction: column; gap: 20px; padding: 40px 36px; }
+    .tags { display: flex; gap: 8px; }
+    .tag { border: 1px solid var(--line-strong); padding: 6px 10px; }
+    .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .list li { display: flex; gap: 12px; align-items: baseline; color: var(--mid); }
+    .dot { flex-shrink: 0; width: 6px; height: 6px; background: var(--accent); transform: translateY(-2px); }
+    .foot { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .status { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+    .pulse { width: 7px; height: 7px; border-radius: 7px; background: var(--accent); box-shadow: 0 0 10px 0 var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+
+    @media (max-width: 1199.98px) {
+        .templates { padding: 120px 48px; }
+        .title-row { flex-direction: column; align-items: flex-start; }
+        .card { grid-template-columns: 1fr; }
+        .visuals { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 809.98px) {
+        .templates { padding: 96px 20px; }
+        .intro { width: 100%; }
+        .info { padding: 28px 20px; }
+        .thumbs { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
