@@ -12,6 +12,7 @@ const kit = {
         "Mode d’emploi inclus, export PDF prêt pour le client",
     ],
     formats: ["Figma", "Canva"],
+    prices: [{ label: "Version Canva", price: "19 €" }, { label: "Version Figma", price: "29 €" }],
     status: "Bientôt disponible",
     cta: { label: "Être prévenu de la sortie", href: "mailto:contact@graceothmane.fr?subject=Kit%20Identit%C3%A9%20Visuelle" },
     cover: "/assets/templates/kit-couverture.jpg",
@@ -52,6 +53,9 @@ const kit = {
                 <ul class="list">
                     {kit.includes.map((i) => <li class="t-small"><span class="dot"></span>{i}</li>)}
                 </ul>
+                <div class="prices">
+                    {kit.prices.map((p) => <div class="price"><p class="t-mono c-low">{p.label}</p><p class="t-h3">{p.price}</p></div>)}
+                </div>
                 <div class="foot">
                     <p class="t-mono status"><span class="pulse"></span>{kit.status}</p>
                     <ArrowLink href={kit.cta.href} label={kit.cta.label} />
@@ -82,6 +86,8 @@ const kit = {
     .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     .list li { display: flex; gap: 12px; align-items: baseline; color: var(--mid); }
     .dot { flex-shrink: 0; width: 6px; height: 6px; background: var(--accent); transform: translateY(-2px); }
+    .prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .price { border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .foot { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
     .status { display: flex; align-items: center; gap: 10px; color: var(--accent); }
     .pulse { width: 7px; height: 7px; border-radius: 7px; background: var(--accent); box-shadow: 0 0 10px 0 var(--accent); animation: pulse 1.8s ease-in-out infinite; }
