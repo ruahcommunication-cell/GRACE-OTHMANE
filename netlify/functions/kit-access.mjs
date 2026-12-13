@@ -19,7 +19,9 @@ export default async (req) => {
             status: "complete",
             product,
             email: s.customer_details?.email ?? null,
-            link: process.env[LINKS[product]] || null,
+            // Canva : sans lien de modèle (réservé à Canva Pro), on livre le fichier à importer dans Canva.
+            link: process.env[LINKS[product]] || (product === "canva" ? `/api/kit-download?session_id=${id}` : null),
+            download: product === "canva" && !process.env[LINKS[product]],
         })
     } catch (e) {
         console.error(e)

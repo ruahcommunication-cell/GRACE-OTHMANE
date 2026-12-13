@@ -9,8 +9,13 @@ import ArrowLink from "../../components/ArrowLink.astro"
 
             <div class="st ok">
                 <h1 class="t-display">Merci !</h1>
-                <p class="t-lead lede">Ton paiement est confirmé. Ouvre ton kit ci-dessous : une copie modifiable se crée dans ton compte <span data-tool>Canva</span>.</p>
+                <p class="t-lead lede" data-msg>Ton paiement est confirmé. Ouvre ton kit ci-dessous : une copie modifiable se crée dans ton compte <span data-tool>Canva</span>.</p>
                 <a class="btn" data-link href="#" target="_blank" rel="noreferrer">Ouvrir mon kit</a>
+                <ol class="t-body lede steps" data-steps hidden>
+                    <li>Télécharge le fichier avec le bouton ci-dessus.</li>
+                    <li>Dans Canva, va dans <strong>Projets</strong> puis <strong>Importation</strong> (ou glisse le fichier sur l’accueil).</li>
+                    <li>Choisis le fichier : Canva le transforme en design modifiable de 22 pages.</li>
+                </ol>
                 <p class="t-body lede">Garde cette page dans tes favoris : elle te redonne accès à ton kit à tout moment. Un reçu t’est envoyé par mail<span data-email></span>.</p>
             </div>
 
@@ -44,6 +49,13 @@ import ArrowLink from "../../components/ArrowLink.astro"
             if (!d.link) return set("nolink")
             const a = root.querySelector<HTMLAnchorElement>("[data-link]")!
             a.href = d.link
+            if (d.download) {
+                a.removeAttribute("target")
+                a.setAttribute("download", "Kit Identite Visuelle - Canva.pptx")
+                a.textContent = "Télécharger mon kit"
+                root.querySelector("[data-msg]")!.textContent = "Ton paiement est confirmé. Télécharge ton kit, puis importe-le dans ton compte Canva :"
+                root.querySelector<HTMLElement>("[data-steps]")!.hidden = false
+            }
             const tool = root.querySelector("[data-tool]")!
             tool.textContent = d.product === "figma" ? "Figma" : "Canva"
             set("ok")
@@ -61,5 +73,7 @@ import ArrowLink from "../../components/ArrowLink.astro"
     .nf[data-state="loading"] .loading, .nf[data-state="ok"] .ok, .nf[data-state="nolink"] .nolink, .nf[data-state="ko"] .ko { display: flex; }
     .lede { max-width: 600px; }
     .btn { display: inline-flex; align-items: center; padding: 16px 28px; background: var(--accent); color: var(--on-accent); font-family: var(--f-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; transition: transform .4s var(--ease); }
+    .steps { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
+    .steps[hidden] { display: none; }
     .btn:hover { transform: translateY(-2px); }
 </style>
