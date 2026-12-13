@@ -121,19 +121,20 @@ const live = Boolean(stripeKey)
                 try {
                     const Stripe = await loadStripe()
                     const stripe = Stripe(dlg.dataset.key)
+                    // On récupère d'abord la session : en cas de souci, on affiche la vraie raison au lieu de l'erreur générique de Stripe.
+                    const r = await fetch("/api/kit-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product }) })
+                    const d = await r.json().catch(() => ({}))
+                    if (!d.clientSecret) throw new Error(d.error || `Erreur serveur (${r.status})`)
+                    const keyTest = String(dlg.dataset.key).startsWith("pk_test")
+                    const sessTest = String(d.clientSecret).startsWith("cs_test")
+                    if (keyTest !== sessTest) throw new Error("Les clés Stripe ne correspondent pas (une clé de test et une clé réelle).")
                     checkout?.destroy()
-                    checkout = await stripe.createEmbeddedCheckoutPage({
-                        fetchClientSecret: async () => {
-                            const r = await fetch("/api/kit-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product }) })
-                            const d = await r.json()
-                            if (!d.clientSecret) throw new Error(d.error || "Erreur")
-                            return d.clientSecret
-                        },
-                    })
+                    checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: async () => d.clientSecret })
                     checkout.mount("#kit-checkout")
                     msg.textContent = ""
-                } catch {
-                    msg.textContent = "Le paiement n’a pas pu se charger. Réessaie dans un instant ou écris-moi à contact@graceothmane.fr."
+                } catch (e) {
+                    console.error("[kit-pay]", e)
+                    msg.textContent = `Le paiement n’a pas pu se charger : ${(e as Error)?.message || "erreur inconnue"}. Réessaie dans un instant ou écris-moi à contact@graceothmane.fr.`
                 }
             })
         )

@@ -30,7 +30,7 @@ export default async (req) => {
         return Response.json({ clientSecret: session.client_secret })
     } catch (e) {
         console.error(e)
-        return Response.json({ error: "Impossible de lancer le paiement" }, { status: 500 })
+        return Response.json({ error: `Stripe a refusé la demande (${e?.type || "erreur"} : ${e?.message || "inconnue"})` }, { status: 500 })
     }
 }
 
