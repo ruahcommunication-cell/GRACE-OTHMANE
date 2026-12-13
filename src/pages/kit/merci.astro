@@ -56,8 +56,8 @@ import ArrowLink from "../../components/ArrowLink.astro"
                 root.querySelector("[data-msg]")!.textContent = "Ton paiement est confirmé. Télécharge ton kit, puis importe-le dans ton compte Canva :"
                 root.querySelector<HTMLElement>("[data-steps]")!.hidden = false
             }
-            const tool = root.querySelector("[data-tool]")!
-            tool.textContent = d.product === "figma" ? "Figma" : "Canva"
+            const tool = root.querySelector("[data-tool]")
+            if (tool) tool.textContent = d.product === "figma" ? "Figma" : "Canva"
             set("ok")
         } catch {
             set("ko")
