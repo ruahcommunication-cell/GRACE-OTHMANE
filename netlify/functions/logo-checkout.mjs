@@ -9,7 +9,7 @@ const LOGOS = {
     orbe: { name: "Orbe", prices: [10000, 4900] },
     "fil-dor": { name: "Le Fil d'Or", prices: [24000, 7900] },
     braise: { name: "Braise", prices: [19000, 6900] },
-    solene: { name: "Solène", prices: [15000, 7900] },
+    aurore: { name: "Aurore", prices: [15000, 7900] },
     terra: { name: "Terra", prices: [15000, 6900] },
     lueur: { name: "Lueur", prices: [15000, 4900] },
 }
