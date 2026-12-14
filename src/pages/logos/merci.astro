@@ -1,0 +1,20 @@
+---
+import Site from "../../layouts/Site.astro"
+import ArrowLink from "../../components/ArrowLink.astro"
+---
+<Site title="Merci pour votre logo — Grace Othmane | ruah studio" description="Votre logo est en préparation." noindex>
+    <section class="nf">
+        <div class="inner">
+            <h1 class="t-display">Merci !</h1>
+            <p class="t-lead lede">Votre paiement est confirmé. J’adapte votre logo à votre nom et je vous envoie tous les fichiers par mail sous 48 h.</p>
+            <p class="t-body lede">Un reçu vous a été envoyé par mail. Une question ou une précision sur vos couleurs ? Écrivez-moi à contact@graceothmane.fr.</p>
+            <ArrowLink href="/#logos" label="Retour aux logos" />
+        </div>
+    </section>
+</Site>
+
+<style>
+    .nf { width: 100%; max-width: 1600px; margin: 0 auto; padding: 160px var(--gutter) 200px; }
+    .inner { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+    .lede { max-width: 600px; }
+</style>
