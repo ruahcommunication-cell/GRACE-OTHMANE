@@ -63,10 +63,10 @@ const live = Boolean(stripeKey)
         <div class="grid">
             {logos.map((l, i) => (
                 <article class="card" data-appear style={`--ad:${i * 0.06}s`}>
-                    <div class="tile" style={`background:${l.bg};color:${l.color}`}>
-                        <Fragment set:html={l.svg} />
+                    <button type="button" class="tile" data-tile aria-label={`Animer le logo ${l.name}`} style={`background:${l.bg};color:${l.color}`}>
+                        <span class="mark"><Fragment set:html={l.svg} /></span>
                         <Fragment set:html={l.word} />
-                    </div>
+                    </button>
                     <div class="body">
                         <div class="top">
                             <p class="t-mono">{l.name}</p>
@@ -153,6 +153,21 @@ const live = Boolean(stripeKey)
         )
     }
     document.addEventListener("astro:page-load", init)
+
+    // Petite animation quand on clique sur un logo.
+    function initTiles() {
+        document.querySelectorAll<HTMLButtonElement>("[data-tile]").forEach((t) => {
+            if (t.dataset.init) return
+            t.dataset.init = "1"
+            t.addEventListener("click", () => {
+                t.classList.remove("play")
+                void t.offsetWidth
+                t.classList.add("play")
+            })
+            t.addEventListener("animationend", (e) => { if (e.target === t.querySelector(".mark")) t.classList.remove("play") })
+        })
+    }
+    document.addEventListener("astro:page-load", initTiles)
 </script>
 
 <style>
@@ -167,8 +182,18 @@ const live = Boolean(stripeKey)
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--surface); transition: border-color .4s var(--ease), transform .6s var(--ease); }
     .card:hover { border-color: var(--line-strong); transform: translateY(-4px); }
-    .tile { aspect-ratio: 16 / 11; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-bottom: 1px solid var(--line); }
-    .tile :global(.w) { line-height: 1.1; }
+    .tile { position: relative; overflow: hidden; width: 100%; padding: 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; aspect-ratio: 16 / 11; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .tile :global(.w) { line-height: 1.1; display: inline-block; }
+    .mark { display: inline-flex; transition: transform .6s var(--ease); }
+    .tile:hover .mark { transform: scale(1.06) translateY(-3px); }
+    .tile::after { content: ""; position: absolute; left: 50%; top: 42%; width: 0; height: 0; border-radius: 50%; border: 1.5px solid currentColor; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+    .tile.play .mark { animation: logo-pop .9s var(--ease); }
+    .tile.play :global(.w) { animation: word-bounce .9s var(--ease); }
+    .tile.play::after { animation: logo-ripple .9s ease-out; }
+    @keyframes logo-pop { 0% { transform: scale(1) rotate(0); } 25% { transform: scale(.82) rotate(-10deg); } 55% { transform: scale(1.18) rotate(6deg); } 80% { transform: scale(.97) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
+    @keyframes word-bounce { 0%, 20% { transform: translateY(0); opacity: 1; } 40% { transform: translateY(10px); opacity: 0; } 41% { transform: translateY(-10px); opacity: 0; } 70% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(0); } }
+    @keyframes logo-ripple { 0% { width: 0; height: 0; opacity: .6; } 100% { width: 440px; height: 440px; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .tile.play .mark, .tile.play :global(.w), .tile.play::after { animation: none; } .tile:hover .mark { transform: none; } }
     .body { padding: 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .badge { padding: 5px 9px; border: 1px solid var(--line-strong); color: var(--mid); white-space: nowrap; }
