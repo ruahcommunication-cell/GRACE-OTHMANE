@@ -4,6 +4,7 @@ import Hero from "../components/Hero.astro"
 import Story from "../components/Story.astro"
 import Testimonials from "../components/Testimonials.astro"
 import Templates from "../components/Templates.astro"
+import Logos from "../components/Logos.astro"
 import MissionTunnel from "../fx/MissionTunnel"
 import Powers from "../fx/Powers"
 import "../styles/powers.css"
@@ -48,6 +49,7 @@ const powers = [
     <Hero />
     <Story />
     <Templates />
+    <Logos />
 
     <section class="projects">
         <MissionTunnel client:visible items={items} screensPerProject={0.7} />
