@@ -1,0 +1,71 @@
+---
+// Fenêtre de paiement Stripe des logos (utilisée sur l'accueil et sur les pages détaillées).
+const stripeKey = import.meta.env.PUBLIC_STRIPE_KEY ?? ""
+---
+{stripeKey && (
+    <dialog class="pay" id="logo-pay" data-key={stripeKey} aria-label="Paiement du logo">
+        <div class="pay-head">
+            <p class="t-mono" data-pay-title>Logo</p>
+            <button type="button" class="close t-mono" data-pay-close aria-label="Fermer">Fermer ✕</button>
+        </div>
+        <div class="pay-body"><div id="logo-checkout"></div><p class="t-mono c-low pay-msg" data-pay-msg></p></div>
+    </dialog>
+)}
+
+<script>
+    let stripeJs: Promise<any> | null = null
+    function loadStripe() {
+        stripeJs ??= new Promise((ok, ko) => {
+            const s = document.createElement("script")
+            s.src = "https://js.stripe.com/endive/stripe.js"
+            s.onload = () => ok((window as any).Stripe)
+            s.onerror = ko
+            document.head.appendChild(s)
+        })
+        return stripeJs
+    }
+    function init() {
+        const dlg = document.getElementById("logo-pay") as HTMLDialogElement | null
+        if (!dlg || dlg.dataset.init) return
+        dlg.dataset.init = "1"
+        const msg = dlg.querySelector<HTMLElement>("[data-pay-msg]")!
+        const title = dlg.querySelector<HTMLElement>("[data-pay-title]")!
+        let checkout: any = null
+        const close = () => { checkout?.destroy(); checkout = null; dlg.close() }
+        dlg.querySelector("[data-pay-close]")!.addEventListener("click", close)
+        dlg.addEventListener("cancel", (e) => { e.preventDefault(); close() })
+        document.querySelectorAll<HTMLButtonElement>("[data-logo]").forEach((b) =>
+            b.addEventListener("click", async () => {
+                title.textContent = b.dataset.label || "Logo"
+                msg.textContent = "Chargement du paiement…"
+                dlg.showModal()
+                try {
+                    const Stripe = await loadStripe()
+                    const stripe = Stripe(dlg.dataset.key)
+                    const r = await fetch("/api/logo-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ logo: b.dataset.logo, licence: b.dataset.licence }) })
+                    const d = await r.json().catch(() => ({}))
+                    if (!d.clientSecret) throw new Error(d.error || `Erreur serveur (${r.status})`)
+                    checkout?.destroy()
+                    checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: async () => d.clientSecret })
+                    checkout.mount("#logo-checkout")
+                    msg.textContent = ""
+                } catch (e) {
+                    console.error("[logo-pay]", e)
+                    msg.textContent = `Le paiement n’a pas pu se charger : ${(e as Error)?.message || "erreur inconnue"}. Réessayez dans un instant ou écrivez-moi à contact@graceothmane.fr.`
+                }
+            })
+        )
+    }
+    document.addEventListener("astro:page-load", init)
+</script>
+
+<style>
+    .pay { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line-strong); background: var(--surface); color: var(--high); overflow: auto; }
+    .pay::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
+    .pay-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .close { background: none; border: 0; color: var(--mid); cursor: pointer; }
+    .close:hover { color: var(--accent); }
+    .pay-body { padding: 16px; background: #fff; min-height: 200px; }
+    .pay-msg { color: #555; padding: 8px 4px; }
+    .pay-msg:empty { display: none; }
+</style>

@@ -1,45 +1,9 @@
 ---
 // Section « Logos » de l'accueil : boutique de logos prêts à l'emploi (exclusif / non exclusif).
 import ArrowLink from "./ArrowLink.astro"
+import LogoPay from "./LogoPay.astro"
+import { logos } from "../data/logos"
 
-const logos = [
-    {
-        id: "orbe", name: "Orbe", metier: "Studio créatif", excl: "100 €", nonExcl: "49 €", bg: "#26272B", color: "#FFFFFF",
-        idea: "Un monde qui se construit couche par couche, comme un projet créatif. Le point orange, c'est l'étincelle de l'idée.",
-        svg: `<svg width="92" height="92" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="lg-orbe-clip"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#lg-orbe-clip)" fill="#2B4CFF"><rect x="0" y="0" width="100" height="50"/><rect x="0" y="53" width="100" height="8"/><rect x="0" y="65" width="100" height="6"/><rect x="0" y="76" width="100" height="4"/><rect x="0" y="86" width="100" height="3"/></g><circle cx="68" cy="30" r="7" fill="#FF5A2B"/></svg>`,
-        word: `<span class="w" style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;letter-spacing:-0.03em">orbe</span>`,
-    },
-    {
-        id: "fil-dor", name: "Le Fil d'Or", metier: "Wedding planner", excl: "240 €", nonExcl: "79 €", bg: "#F7F3EC", color: "#1F3A33",
-        idea: "Deux alliances tracées d'un seul fil d'or : le wedding planner relie les mariés, les familles et les prestataires.",
-        svg: `<svg width="128" height="98" viewBox="0 0 120 92" aria-hidden="true"><path d="M60 4 L61.6 9.4 L67 11 L61.6 12.6 L60 18 L58.4 12.6 L53 11 L58.4 9.4 Z" fill="#A8823F"/><circle cx="44" cy="56" r="26" fill="none" stroke="#A8823F" stroke-width="2.6"/><circle cx="76" cy="56" r="26" fill="none" stroke="#A8823F" stroke-width="2.6"/><path d="M54.4 41.5 A26 26 0 0 1 67.1 31.6" fill="none" stroke="#F7F3EC" stroke-width="8"/><path d="M54.4 41.5 A26 26 0 0 1 67.1 31.6" fill="none" stroke="#A8823F" stroke-width="2.6"/><path d="M65.6 70.5 A26 26 0 0 1 52.9 80.4" fill="none" stroke="#F7F3EC" stroke-width="8"/><path d="M65.6 70.5 A26 26 0 0 1 52.9 80.4" fill="none" stroke="#A8823F" stroke-width="2.6"/></svg>`,
-        word: `<span class="w" style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:500;font-style:italic">Le Fil d'Or</span>`,
-    },
-    {
-        id: "braise", name: "Braise", metier: "Restaurant", excl: "190 €", nonExcl: "69 €", bg: "#26272B", color: "#F4EDE2",
-        idea: "Un four à bois vu de face, avec la braise qui rougeoie en son cœur. La chaleur d'une table partagée.",
-        svg: `<svg width="120" height="100" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 88 L14 62 A46 46 0 0 1 106 62 L106 88" fill="none" stroke="#F4EDE2" stroke-width="6" stroke-linecap="round"/><path d="M28 88 L28 64 A32 32 0 0 1 92 64 L92 88" fill="none" stroke="#F4EDE2" stroke-width="2" stroke-linecap="round" opacity="0.5"/><path d="M40 88 L40 72 A20 20 0 0 1 80 72 L80 88 Z" fill="#D9541E"/><circle cx="60" cy="78" r="8" fill="#F2A341"/><line x1="6" y1="90" x2="114" y2="90" stroke="#F4EDE2" stroke-width="6" stroke-linecap="round"/></svg>`,
-        word: `<span class="w" style="font-family:'Fraunces',serif;font-size:30px;font-weight:600;letter-spacing:0.06em">BRAISE</span>`,
-    },
-    {
-        id: "aurore", name: "Aurore", metier: "Céramiste", excl: "150 €", nonExcl: "79 €", bg: "#F3E3D3", color: "#8A3B12",
-        idea: "Un soleil levant posé sur l'horizon, comme un bol sur le tour du potier : chaleur, terre et lumière.",
-        svg: `<svg width="110" height="55" viewBox="0 0 120 60" aria-hidden="true"><path d="M30 56 A30 30 0 0 1 90 56 Z" fill="#C2410C"/><g stroke="#8A3B12" stroke-width="3" stroke-linecap="round"><line x1="96" y1="56" x2="108" y2="56"/><line x1="93.3" y1="42.2" x2="104.3" y2="37.6"/><line x1="85.5" y1="30.5" x2="93.9" y2="22.1"/><line x1="73.8" y1="22.7" x2="78.4" y2="11.6"/><line x1="60" y1="20" x2="60" y2="8"/><line x1="46.2" y1="22.7" x2="41.6" y2="11.6"/><line x1="34.5" y1="30.5" x2="26.1" y2="22.1"/><line x1="26.7" y1="42.2" x2="15.7" y2="37.6"/><line x1="24" y1="56" x2="12" y2="56"/></g><line x1="8" y1="58.5" x2="112" y2="58.5" stroke="#8A3B12" stroke-width="2"/></svg>`,
-        word: `<span class="w" style="font-family:'Fraunces',serif;font-size:46px;font-weight:500;font-style:italic;letter-spacing:-0.02em">Aurore</span>`,
-    },
-    {
-        id: "terra", name: "Terra", metier: "Torréfacteur", excl: "150 €", nonExcl: "69 €", bg: "#26272B", color: "#FFFFFF",
-        idea: "Des collines vues à travers le rond d'une tasse : l'origine du café, de la terre jusqu'au torréfacteur.",
-        svg: `<svg width="92" height="92" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="lg-terra-clip"><circle cx="50" cy="50" r="40"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="none" stroke="#fff" stroke-width="2"/><g clip-path="url(#lg-terra-clip)"><circle cx="50" cy="50" r="40" fill="#3A3D45"/><circle cx="64" cy="38" r="9" fill="#FF5A2B"/><path d="M6 72 Q30 48 50 62 T94 56 L94 96 L6 96 Z" fill="#fff"/><path d="M6 82 Q36 66 60 78 T94 74 L94 96 L6 96 Z" fill="#FF5A2B"/></g></svg>`,
-        word: `<span class="w" style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600;letter-spacing:0.3em;padding-left:0.3em">TERRA</span>`,
-    },
-    {
-        id: "lueur", name: "Lueur", metier: "Maquillage", excl: "150 €", nonExcl: "49 €", bg: "#F8EEEA", color: "#5A1E2B",
-        idea: "Un poudrier ouvert dont le miroir capte la lumière. Les reflets rappellent le geste du pinceau sur la pommette.",
-        svg: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="40" fill="#5A1E2B"/><circle cx="50" cy="52" r="31" fill="#F3DCD4"/><path d="M33 66 L55 30" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><path d="M45 72 L62 44" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M84 8 L85.8 13.2 L91 15 L85.8 16.8 L84 22 L82.2 16.8 L77 15 L82.2 13.2 Z" fill="#B87A6A"/></svg>`,
-        word: `<span class="w" style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;letter-spacing:0.08em;padding-left:0.08em">LUEUR</span>`,
-    },
-]
 const mail = (name: string) => `mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${name}`)}`
 // Le paiement s'active dès que la clé publique Stripe est définie sur Netlify (PUBLIC_STRIPE_KEY).
 const stripeKey = import.meta.env.PUBLIC_STRIPE_KEY ?? ""
@@ -66,13 +30,14 @@ const live = Boolean(stripeKey)
         <div class="grid">
             {[...logos, ...logos].map((l, i) => (
                 <article class="card" aria-hidden={i >= logos.length ? "true" : undefined}>
-                    <button type="button" class="tile" data-tile aria-label={`Animer le logo ${l.name}`} style={`background:${l.bg};color:${l.color}`}>
+                    <a class="tile" data-tile href={`/logos/${l.id}`} aria-label={`Voir le logo ${l.name}`} tabindex={i >= logos.length ? -1 : undefined} style={`background:${l.bg};color:${l.color}`}>
                         <span class="mark"><Fragment set:html={l.svg} /></span>
                         <Fragment set:html={l.word} />
-                    </button>
+                        <span class="t-mono see">Voir le logo →</span>
+                    </a>
                     <div class="body">
                         <div class="top">
-                            <p class="t-mono">{l.name}</p>
+                            <a class="t-mono name-link" href={`/logos/${l.id}`} tabindex={i >= logos.length ? -1 : undefined}>{l.name}</a>
                             <span class="t-mono badge">{l.metier}</span>
                         </div>
                         <p class="t-small c-mid idea">{l.idea}</p>
@@ -109,69 +74,20 @@ const live = Boolean(stripeKey)
             <ArrowLink href="/contact" label="Une question ? Écrivez-moi" />
         </div>
     </div>
-    {live && (
-        <dialog class="pay" id="logo-pay" data-key={stripeKey} aria-label="Paiement du logo">
-            <div class="pay-head">
-                <p class="t-mono" data-pay-title>Logo</p>
-                <button type="button" class="close t-mono" data-pay-close aria-label="Fermer">Fermer ✕</button>
-            </div>
-            <div class="pay-body"><div id="logo-checkout"></div><p class="t-mono c-low pay-msg" data-pay-msg></p></div>
-        </dialog>
-    )}
+    <LogoPay />
 </section>
 
 <script>
-    let stripeJs: Promise<any> | null = null
-    function loadStripe() {
-        stripeJs ??= new Promise((ok, ko) => {
-            const s = document.createElement("script")
-            s.src = "https://js.stripe.com/endive/stripe.js"
-            s.onload = () => ok((window as any).Stripe)
-            s.onerror = ko
-            document.head.appendChild(s)
-        })
-        return stripeJs
-    }
-    function init() {
-        const dlg = document.getElementById("logo-pay") as HTMLDialogElement | null
-        if (!dlg || dlg.dataset.init) return
-        dlg.dataset.init = "1"
-        const msg = dlg.querySelector<HTMLElement>("[data-pay-msg]")!
-        const title = dlg.querySelector<HTMLElement>("[data-pay-title]")!
-        let checkout: any = null
-        const close = () => { checkout?.destroy(); checkout = null; dlg.close() }
-        dlg.querySelector("[data-pay-close]")!.addEventListener("click", close)
-        dlg.addEventListener("cancel", (e) => { e.preventDefault(); close() })
-        document.querySelectorAll<HTMLButtonElement>("[data-logo]").forEach((b) =>
-            b.addEventListener("click", async () => {
-                title.textContent = b.dataset.label || "Logo"
-                msg.textContent = "Chargement du paiement…"
-                dlg.showModal()
-                try {
-                    const Stripe = await loadStripe()
-                    const stripe = Stripe(dlg.dataset.key)
-                    const r = await fetch("/api/logo-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ logo: b.dataset.logo, licence: b.dataset.licence }) })
-                    const d = await r.json().catch(() => ({}))
-                    if (!d.clientSecret) throw new Error(d.error || `Erreur serveur (${r.status})`)
-                    checkout?.destroy()
-                    checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: async () => d.clientSecret })
-                    checkout.mount("#logo-checkout")
-                    msg.textContent = ""
-                } catch (e) {
-                    console.error("[logo-pay]", e)
-                    msg.textContent = `Le paiement n’a pas pu se charger : ${(e as Error)?.message || "erreur inconnue"}. Réessayez dans un instant ou écrivez-moi à contact@graceothmane.fr.`
-                }
-            })
-        )
-    }
-    document.addEventListener("astro:page-load", init)
 
     // Petite animation quand on clique sur un logo.
     function initTiles() {
-        document.querySelectorAll<HTMLButtonElement>("[data-tile]").forEach((t) => {
+        document.querySelectorAll<HTMLAnchorElement>("[data-tile]").forEach((t) => {
             if (t.dataset.init) return
             t.dataset.init = "1"
-            t.addEventListener("click", () => {
+            t.addEventListener("click", (e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                e.preventDefault()
+                setTimeout(() => { location.href = t.href }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520)
                 t.classList.remove("play")
                 void t.offsetWidth
                 t.classList.add("play")
@@ -258,6 +174,11 @@ const live = Boolean(stripeKey)
     .card:hover { border-color: var(--line-strong); transform: translateY(-4px); }
     .tile { position: relative; overflow: hidden; width: 100%; padding: 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; aspect-ratio: 16 / 11; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
     .tile :global(.w) { line-height: 1.1; display: inline-block; }
+    .tile { text-decoration: none; }
+    .see { position: absolute; right: 14px; bottom: 12px; padding: 6px 10px; background: rgba(7, 8, 10, .72); color: #fff; opacity: 0; transform: translateY(6px); transition: opacity .3s var(--ease), transform .3s var(--ease); }
+    .tile:hover .see, .tile:focus-visible .see { opacity: 1; transform: none; }
+    .name-link { color: var(--high); text-decoration: none; border-bottom: 1px solid transparent; }
+    .name-link:hover { color: var(--accent); border-color: var(--accent); }
     .mark { display: inline-flex; transition: transform .6s var(--ease); }
     .tile:hover .mark { transform: scale(1.06) translateY(-3px); }
     .tile::after { content: ""; position: absolute; left: 50%; top: 42%; width: 0; height: 0; border-radius: 50%; border: 1.5px solid currentColor; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
@@ -283,14 +204,6 @@ const live = Boolean(stripeKey)
     .buys .buy:first-child { background: var(--accent); color: var(--on-accent); }
     .buys .buy:first-child:hover { filter: brightness(1.1); }
 
-    .pay { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line-strong); background: var(--surface); color: var(--high); overflow: auto; }
-    .pay::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
-    .pay-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
-    .close { background: none; border: 0; color: var(--mid); cursor: pointer; }
-    .close:hover { color: var(--accent); }
-    .pay-body { padding: 16px; background: #fff; min-height: 200px; }
-    .pay-msg { color: #555; padding: 8px 4px; }
-    .pay-msg:empty { display: none; }
 
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
     .foot p { max-width: 640px; }

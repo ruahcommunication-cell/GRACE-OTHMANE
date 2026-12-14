@@ -1,0 +1,186 @@
+---
+// Page détaillée d'un logo prêt à l'emploi : grand format, idée, mises en situation, déclinaisons et achat.
+import Site from "../../layouts/Site.astro"
+import ArrowLink from "../../components/ArrowLink.astro"
+import LogoPay from "../../components/LogoPay.astro"
+import { logos } from "../../data/logos"
+
+export function getStaticPaths() {
+    return logos.map((l) => ({ params: { id: l.id } }))
+}
+
+const { id } = Astro.params
+const index = logos.findIndex((l) => l.id === id)
+const l = logos[index]
+const others = logos.filter((x) => x.id !== id)
+const live = Boolean(import.meta.env.PUBLIC_STRIPE_KEY)
+const mail = `mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${l.name}`)}`
+const num = String(index + 1).padStart(2, "0")
+---
+<Site title={`Logo ${l.name} — ${l.metier} | Logos prêts à l’emploi · ruah studio`} description={`${l.idea} Logo prêt à l’emploi par Grace Othmane, adapté à votre nom et livré en 48 h.`}>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" />
+    <article class="lg">
+        <a class="back t-mono" href="/#logos">← Tous les logos</a>
+
+        <header class="hero">
+            <div class="stage" style={`background:${l.bg};color:${l.color}`}>
+                <div class="big"><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div>
+            </div>
+            <div class="info">
+                <div class="mh"><p class="t-mono accent">{num}</p><p class="t-mono">Logo prêt à l’emploi</p><p class="t-mono c-low">{l.metier}</p></div>
+                <h1 class="t-h1">{l.name}</h1>
+                <p class="t-lead idea">{l.idea}</p>
+                {live ? (
+                    <div class="buys">
+                        <button type="button" class="buy t-mono" data-logo={l.id} data-licence="exclusif" data-label={`Logo ${l.name} — exclusif`}><span>Exclusif</span><strong>{l.excl}</strong></button>
+                        <button type="button" class="buy alt t-mono" data-logo={l.id} data-licence="non-exclusif" data-label={`Logo ${l.name} — non exclusif`}><span>Non exclusif</span><strong>{l.nonExcl}</strong></button>
+                    </div>
+                ) : (
+                    <a class="buy t-mono solo" href={mail}>Choisir ce logo · dès {l.nonExcl}</a>
+                )}
+                <ul class="incl t-small c-mid">
+                    <li>Adapté à votre nom sous 48 h</li>
+                    <li>Fichiers SVG, PNG et PDF</li>
+                    <li>Exclusif : retiré de la boutique, cession des droits</li>
+                </ul>
+            </div>
+        </header>
+
+        <section class="block">
+            <div class="mh"><p class="t-mono accent">//</p><p class="t-mono">Mises en situation</p></div>
+            <div class="mocks">
+                <figure class="mock">
+                    <div class="scene desk">
+                        <div class="bcard back-card"><span class="t-mono">Votre nom</span><span class="t-mono">contact@votremarque.fr</span></div>
+                        <div class="bcard front-card" style={`background:${l.bg};color:${l.color}`}><div class="mini"><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div></div>
+                    </div>
+                    <figcaption class="t-mono c-low">Carte de visite</figcaption>
+                </figure>
+                <figure class="mock">
+                    <div class="scene wall">
+                        <div class="sign" style={`background:${l.bg};color:${l.color}`}><div class="mini"><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div></div>
+                        <div class="awning"></div>
+                        <div class="door"></div>
+                    </div>
+                    <figcaption class="t-mono c-low">Enseigne de boutique</figcaption>
+                </figure>
+                <figure class="mock">
+                    <div class="scene phone-bg">
+                        <div class="phone">
+                            <div class="ph-top">
+                                <div class="avatar" style={`background:${l.bg};color:${l.color}`}><div class="tiny"><Fragment set:html={l.svg} /></div></div>
+                                <div class="ph-stats"><span><b>128</b> posts</span><span><b>2,4 k</b> abonnés</span></div>
+                            </div>
+                            <p class="ph-name">{l.name.toLowerCase().replace(/[^a-z]/g, "")}</p>
+                            <p class="ph-bio">{l.metier}</p>
+                            <div class="ph-grid">
+                                <span style={`background:${l.bg}`}></span><span></span><span style={`background:${l.color};opacity:.85`}></span>
+                                <span></span><span style={`background:${l.bg}`}></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption class="t-mono c-low">Profil Instagram</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="block">
+            <div class="mh"><p class="t-mono accent">//</p><p class="t-mono">Déclinaisons incluses</p></div>
+            <div class="vars">
+                <figure><div class="var" style={`background:${l.bg};color:${l.color}`}><div class="mini"><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div></div><figcaption class="t-mono c-low">Couleurs d’origine</figcaption></figure>
+                <figure><div class="var mono-dark" style="background:#F4F2EE;color:#111"><div class="mini"><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div></div><figcaption class="t-mono c-low">Noir sur clair</figcaption></figure>
+                <figure><div class="var mono-light" style="background:#111;color:#fff"><div class="mini"><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div></div><figcaption class="t-mono c-low">Blanc sur foncé</figcaption></figure>
+                <figure><div class="var" style={`background:${l.bg};color:${l.color}`}><div class="mini only"><Fragment set:html={l.svg} /></div></div><figcaption class="t-mono c-low">Symbole seul</figcaption></figure>
+            </div>
+        </section>
+
+        <section class="block">
+            <div class="mh"><p class="t-mono accent">//</p><p class="t-mono">Autres logos</p></div>
+            <div class="others">
+                {others.map((o) => (
+                    <a class="other" href={`/logos/${o.id}`} style={`background:${o.bg};color:${o.color}`}>
+                        <div class="mini"><Fragment set:html={o.svg} /></div>
+                        <span class="t-mono o-name">{o.name}</span>
+                    </a>
+                ))}
+            </div>
+            <ArrowLink href="/contact" label="Une question sur ce logo ? Écrivez-moi" />
+        </section>
+    </article>
+    <LogoPay />
+</Site>
+
+<style>
+    .lg { width: 100%; max-width: 1344px; margin: 0 auto; padding: 140px 72px 160px; box-sizing: border-box; display: flex; flex-direction: column; gap: 96px; }
+    .back { color: var(--mid); text-decoration: none; margin-bottom: -64px; }
+    .back:hover { color: var(--accent); }
+    .mh { display: flex; align-items: center; gap: 16px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+    .stage { aspect-ratio: 1 / 1; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .big, .mini { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .big { zoom: 2.4; animation: big-in 1s var(--ease) both; }
+    @keyframes big-in { from { opacity: 0; transform: scale(.85) rotate(-6deg); } to { opacity: 1; transform: none; } }
+    .big :global(.w), .mini :global(.w) { line-height: 1.1; }
+    .info { display: flex; flex-direction: column; gap: 24px; }
+    .idea { margin: 0; color: var(--mid); }
+    .buys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .buy { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px; border: 1px solid var(--accent); color: var(--accent); background: transparent; cursor: pointer; text-decoration: none; transition: filter .3s var(--ease), background .3s var(--ease), color .3s var(--ease); }
+    .buy strong { font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+    .buy:first-child { background: var(--accent); color: var(--on-accent); }
+    .buy:hover { filter: brightness(1.1); }
+    .buy.alt:hover { background: var(--accent); color: var(--on-accent); }
+    .buy.solo { background: var(--accent); color: var(--on-accent); padding: 20px; }
+    .incl { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    .block { display: flex; flex-direction: column; gap: 28px; }
+    .mocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .mock, figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .scene { aspect-ratio: 4 / 5; border: 1px solid var(--line); position: relative; overflow: hidden; }
+    .desk { background: radial-gradient(circle at 30% 20%, #3a3631, #1d1b19 70%); }
+    .bcard { position: absolute; width: 62%; aspect-ratio: 85 / 55; border-radius: 6px; box-shadow: 0 24px 50px rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
+    .back-card { left: 26%; top: 22%; transform: rotate(9deg); background: #ECE8E1; color: #333; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; padding: 14px; box-sizing: border-box; font-size: 9px; }
+    .front-card { left: 12%; top: 44%; transform: rotate(-7deg); }
+    .front-card .mini, .sign .mini, .var .mini { zoom: .62; }
+    .wall { background: linear-gradient(180deg, #CFC6BA 0 62%, #8E857A 62% 100%); }
+    .sign { position: absolute; left: 14%; right: 14%; top: 12%; height: 26%; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 30px rgba(0, 0, 0, .25); }
+    .awning { position: absolute; left: 8%; right: 8%; top: 42%; height: 9%; background: repeating-linear-gradient(90deg, #1F1F1F 0 16px, #E9E4DC 16px 32px); clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
+    .door { position: absolute; left: 30%; right: 30%; top: 53%; bottom: 0; background: linear-gradient(180deg, #2B2D33, #1A1B1F); border: 6px solid #6F665C; border-bottom: 0; }
+    .phone-bg { background: radial-gradient(circle at 70% 30%, #2A2C33, #121317 70%); display: flex; align-items: center; justify-content: center; }
+    .phone { width: 62%; aspect-ratio: 9 / 18; background: #fff; border-radius: 26px; border: 6px solid #0B0B0D; padding: 22px 12px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; color: #111; }
+    .ph-top { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #FF5A2B; overflow: hidden; }
+    .tiny { zoom: .36; display: flex; }
+    .ph-stats { display: flex; gap: 10px; font-size: 10px; color: #333; }
+    .ph-name { margin: 0; font-size: 11px; font-weight: 700; }
+    .ph-bio { margin: 0; font-size: 10px; color: #666; }
+    .ph-grid { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .ph-grid span { aspect-ratio: 1 / 1; background: #E7E4DF; }
+
+    .vars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .var { aspect-ratio: 4 / 3; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .mono-dark .mini { filter: brightness(0); }
+    .mono-light .mini { filter: brightness(0) invert(1); }
+    .only { zoom: .9 !important; }
+
+    .others { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .other { aspect-ratio: 1 / 1; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-decoration: none; transition: transform .5s var(--ease), border-color .3s var(--ease); }
+    .other:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .other .mini { zoom: .6; }
+    .o-name { color: inherit; }
+
+    @media (max-width: 1199.98px) {
+        .lg { padding: 120px 48px 140px; }
+        .hero { grid-template-columns: 1fr; }
+        .big { zoom: 2; }
+        .others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .vars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 809.98px) {
+        .lg { padding: 100px 20px 120px; gap: 72px; }
+        .back { margin-bottom: -48px; }
+        .big { zoom: 1.5; }
+        .mocks { grid-template-columns: 1fr; }
+        .others { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .big { animation: none; } }
+</style>
