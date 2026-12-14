@@ -60,9 +60,12 @@ const live = Boolean(stripeKey)
             </div>
         </div>
 
+    </div>
+    <div class="l-wrap" data-lcar>
+        <div class="l-scroller" data-lscroller tabindex="0" aria-label="Défilement des logos">
         <div class="grid">
-            {logos.map((l, i) => (
-                <article class="card" data-appear style={`--ad:${i * 0.06}s`}>
+            {[...logos, ...logos].map((l, i) => (
+                <article class="card" aria-hidden={i >= logos.length ? "true" : undefined}>
                     <button type="button" class="tile" data-tile aria-label={`Animer le logo ${l.name}`} style={`background:${l.bg};color:${l.color}`}>
                         <span class="mark"><Fragment set:html={l.svg} /></span>
                         <Fragment set:html={l.word} />
@@ -91,6 +94,15 @@ const live = Boolean(stripeKey)
                 </article>
             ))}
         </div>
+        </div>
+        <div class="l-controls">
+            <button type="button" class="l-btn" data-lprev aria-label="Logo précédent">←</button>
+            <button type="button" class="l-btn l-pause" data-ltoggle aria-label="Mettre le défilement en pause"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>
+            <button type="button" class="l-btn" data-lnext aria-label="Logo suivant">→</button>
+            <p class="t-mono c-low l-help">Glissez, ou survolez un logo pour l’arrêter</p>
+        </div>
+    </div>
+    <div class="content">
 
         <div class="foot">
             <p class="t-small c-mid"><strong class="c-high">Exclusif</strong> : le logo est retiré de la boutique, il est à vous seul. <strong class="c-high">Non exclusif</strong> : moins cher, idéal pour démarrer.</p>
@@ -168,10 +180,57 @@ const live = Boolean(stripeKey)
         })
     }
     document.addEventListener("astro:page-load", initTiles)
+
+    // Défilement automatique des logos (glisser, pause, flèches)
+    function initLogoCarousel() {
+        const wrap = document.querySelector<HTMLElement>("[data-lcar]")
+        if (!wrap || wrap.dataset.init) return
+        wrap.dataset.init = "1"
+        const sc = wrap.querySelector<HTMLElement>("[data-lscroller]")!
+        const track = sc.querySelector<HTMLElement>(".grid")!
+        const step = () => (sc.querySelector<HTMLElement>(".card")!.offsetWidth + 16)
+        const half = () => track.scrollWidth / 2
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+        let stopped = reduce, hover = false, dragging = false, resumeAt = 0, pos = 0, last = 0
+        const btn = wrap.querySelector<HTMLButtonElement>("[data-ltoggle]")!
+        const setStopped = (v: boolean) => { stopped = v; wrap.classList.toggle("stopped", v); btn.setAttribute("aria-label", v ? "Relancer le défilement" : "Mettre le défilement en pause") }
+        setStopped(stopped)
+        const wrapPos = () => { const h = half(); if (sc.scrollLeft >= h) sc.scrollLeft -= h; else if (sc.scrollLeft <= 0) sc.scrollLeft += h }
+        const modalOpen = () => !!document.querySelector("dialog[open]")
+        function tick(t: number) {
+            const dt = last ? Math.min(64, t - last) : 16; last = t
+            if (!stopped && !hover && !dragging && !modalOpen() && t > resumeAt) {
+                if (Math.abs(sc.scrollLeft - pos) > 2) pos = sc.scrollLeft
+                pos += dt * 0.045
+                const h = half(); if (pos >= h) pos -= h
+                sc.scrollLeft = pos
+            } else pos = sc.scrollLeft
+            requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+        const pauseFor = (ms: number) => { resumeAt = performance.now() + ms }
+        sc.addEventListener("mouseenter", () => (hover = true))
+        sc.addEventListener("mouseleave", () => (hover = false))
+        sc.addEventListener("touchstart", () => pauseFor(5000), { passive: true })
+        sc.addEventListener("wheel", () => pauseFor(3000), { passive: true })
+        sc.addEventListener("scroll", () => { if (dragging) wrapPos() }, { passive: true })
+        let sx = 0, sl = 0, moved = 0
+        sc.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || (e.target as HTMLElement).closest("button,a")) return; dragging = true; moved = 0; sx = e.clientX; sl = sc.scrollLeft; sc.setPointerCapture(e.pointerId) })
+        sc.addEventListener("pointermove", (e) => { if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d)); if (moved > 4) sc.classList.add("dragging"); sc.scrollLeft = sl - d; wrapPos() })
+        const end = () => { if (!dragging) return; dragging = false; setTimeout(() => sc.classList.remove("dragging"), 0); pauseFor(2500) }
+        sc.addEventListener("pointerup", end); sc.addEventListener("pointercancel", end)
+        const go = (dir: number) => { pauseFor(3500); sc.scrollBy({ left: dir * step(), behavior: reduce ? "auto" : "smooth" }); setTimeout(wrapPos, 600) }
+        wrap.querySelector("[data-lprev]")!.addEventListener("click", () => go(-1))
+        wrap.querySelector("[data-lnext]")!.addEventListener("click", () => go(1))
+        btn.addEventListener("click", () => setStopped(!stopped))
+        sc.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1) })
+        requestAnimationFrame(() => (sc.scrollLeft = 1))
+    }
+    document.addEventListener("astro:page-load", initLogoCarousel)
 </script>
 
 <style>
-    .logos { width: 100%; padding: 140px 0; display: flex; justify-content: center; }
+    .logos { width: 100%; padding: 140px 0; display: flex; flex-direction: column; align-items: center; gap: 56px; overflow: clip; }
     .content { width: 100%; max-width: 1344px; padding: 0 72px; display: flex; flex-direction: column; gap: 56px; }
     .header { display: flex; flex-direction: column; gap: 24px; }
     .mh { display: flex; align-items: center; gap: 16px; }
@@ -179,7 +238,22 @@ const live = Boolean(stripeKey)
     .title-row .t-h1 { max-width: 760px; }
     .intro { width: 420px; }
 
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid { display: flex; gap: 16px; width: max-content; padding: 8px 6vw; }
+    .grid .card { width: 380px; flex: none; }
+    .l-wrap { width: 100%; display: flex; flex-direction: column; gap: 24px; margin: -16px 0; }
+    .l-scroller { overflow-x: auto; scrollbar-width: none; cursor: grab; outline: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+    .l-scroller::-webkit-scrollbar { display: none; }
+    .l-scroller.dragging { cursor: grabbing; }
+    .l-scroller.dragging .card { pointer-events: none; }
+    .l-controls { width: 100%; max-width: 1344px; margin: 0 auto; padding: 0 72px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; }
+    .l-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--high); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color .3s var(--ease), color .3s var(--ease); }
+    .l-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .l-pause { background: var(--accent); border-color: var(--accent); color: #07080A; font-size: 14px; }
+    .l-pause:hover { color: #07080A; filter: brightness(1.1); }
+    .l-pause .i-play { display: none; }
+    .l-wrap.stopped .l-pause .i-play { display: inline; }
+    .l-wrap.stopped .l-pause .i-pause { display: none; }
+    .l-help { margin-left: 12px; }
     .card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--surface); transition: border-color .4s var(--ease), transform .6s var(--ease); }
     .card:hover { border-color: var(--line-strong); transform: translateY(-4px); }
     .tile { position: relative; overflow: hidden; width: 100%; padding: 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; aspect-ratio: 16 / 11; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
@@ -225,12 +299,14 @@ const live = Boolean(stripeKey)
         .logos { padding: 120px 0; }
         .content { padding: 0 48px; }
         .title-row { flex-direction: column; align-items: flex-start; }
-        .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .l-controls { padding: 0 48px; }
     }
     @media (max-width: 809.98px) {
         .logos { padding: 96px 0; }
         .content { padding: 0 20px; gap: 40px; }
         .intro { width: 100%; }
-        .grid { grid-template-columns: 1fr; }
+        .grid .card { width: 82vw; }
+        .l-controls { padding: 0 20px; }
+        .l-help { display: none; }
     }
 </style>
