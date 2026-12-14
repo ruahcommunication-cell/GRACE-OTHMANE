@@ -108,6 +108,7 @@ const num = String(index + 1).padStart(2, "0")
     .block { display: flex; flex-direction: column; gap: 28px; }
     .photos { display: grid; grid-template-columns: 1fr; gap: 16px; }
     .photos.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .photos.two .photo:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
     .photo { margin: 0; overflow: hidden; border: 1px solid var(--line); background: #111; }
     .photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 1.2s var(--ease); }
     .photo:hover img { transform: scale(1.03); }
