@@ -144,7 +144,13 @@ const powers = [
         video.addEventListener("pause", sync)
         video.addEventListener("ended", () => { const i = rows.findIndex((r) => r.classList.contains("on")); select(rows[(i + 1) % rows.length], true) })
         video.addEventListener("timeupdate", () => { bar.style.width = video.duration ? `${(video.currentTime / video.duration) * 100}%` : "0%" })
+        const replay = (el: HTMLElement, cls: string) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls) }
         function select(r: HTMLButtonElement, autoplay: boolean) {
+            if (autoplay) {
+                replay(stage, "swap")
+                replay(r, "buzz")
+                if ("vibrate" in navigator) navigator.vibrate?.(15)
+            }
             rows.forEach((x) => x.classList.toggle("on", x === r))
             stage.classList.toggle("vertical", !r.dataset.wide)
             video.src = r.dataset.src!
@@ -203,6 +209,15 @@ const powers = [
     .row.on { border-color: var(--accent); background: var(--surface); }
     .row.on .num { color: var(--accent); }
     .row.on .now { opacity: 1; }
+    .stage.swap video { animation: reel-swap .55s var(--ease); }
+    .stage.swap::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--accent); mix-blend-mode: screen; animation: reel-flash .45s ease-out forwards; }
+    .row.buzz { animation: reel-buzz .38s ease-in-out; }
+    .row.buzz img { animation: reel-pop .45s var(--ease); }
+    @keyframes reel-swap { 0% { transform: scale(.94); opacity: .2; filter: blur(8px); } 100% { transform: scale(1); opacity: 1; filter: blur(0); } }
+    @keyframes reel-flash { 0% { opacity: .35; } 100% { opacity: 0; } }
+    @keyframes reel-buzz { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+    @keyframes reel-pop { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .stage.swap video, .stage.swap::after, .row.buzz, .row.buzz img { animation: none; } }
 
     @media (max-width: 1199.98px) {
         .motion { padding: 120px 48px; }
