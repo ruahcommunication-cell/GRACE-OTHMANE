@@ -31,6 +31,7 @@ const live = Boolean(stripeKey)
             {[...logos, ...logos].map((l, i) => (
                 <article class="card" aria-hidden={i >= logos.length ? "true" : undefined}>
                     <a class="tile" data-tile href={`/logos/${l.id}`} aria-label={`Voir le logo ${l.name}`} tabindex={i >= logos.length ? -1 : undefined} style={`background:${l.bg};color:${l.color}`}>
+                        <img class="mock-img" src={l.mockups[0].src} alt="" loading="lazy" decoding="async" />
                         <span class="mark"><Fragment set:html={l.svg} /></span>
                         <Fragment set:html={l.word} />
                         <span class="t-mono see">Voir le logo →</span>
@@ -177,6 +178,9 @@ const live = Boolean(stripeKey)
     .tile { text-decoration: none; }
     .see { position: absolute; right: 14px; bottom: 12px; padding: 6px 10px; background: rgba(7, 8, 10, .72); color: #fff; opacity: 0; transform: translateY(6px); transition: opacity .3s var(--ease), transform .3s var(--ease); }
     .tile:hover .see, .tile:focus-visible .see { opacity: 1; transform: none; }
+    .mock-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .5s var(--ease), transform .9s var(--ease); z-index: 1; }
+    .see { z-index: 2; }
+    @media (hover: hover) { .tile:hover .mock-img { opacity: 1; transform: none; } }
     .name-link { color: var(--high); text-decoration: none; border-bottom: 1px solid transparent; }
     .name-link:hover { color: var(--accent); border-color: var(--accent); }
     .mark { display: inline-flex; transition: transform .6s var(--ease); }
