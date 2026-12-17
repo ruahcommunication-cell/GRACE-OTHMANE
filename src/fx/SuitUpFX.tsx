@@ -109,7 +109,9 @@ void main() {
 
         // Les deux portraits n'ont pas la même silhouette : dans la zone révélée, on efface
         // entièrement le portrait de base pour ne jamais voir les deux images à la fois.
-        float ba = b.a * fade * uHasBase * inX * (1.0 - mask * uHasHover);
+        // Les bords de la veste se fondent dans le fond au lieu d'être coupés net
+        float baseSide = smoothstep(0.0, 0.18, tuv.x) * smoothstep(0.0, 0.18, 1.0 - tuv.x);
+        float ba = b.a * baseSide * fade * uHasBase * inX * (1.0 - mask * uHasHover);
         acc = vec4(b.rgb * ba, ba) + acc * (1.0 - ba);
 
         float ha = h.a * fade * inX * mask * uHasHover;
@@ -397,12 +399,13 @@ export default function SuitUpFX(props: Props) {
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trail)
 
-            const narrow = width < 700
+            const narrow = width < 810
             const zoom = 1 + scan * 0.06
-            const boxH = height * (narrow ? Math.min(imageHeight, 0.78) : imageHeight) * zoom * dpr
+            // Sur téléphone, le portrait est remonté pour laisser la place au nom, au slogan et aux boutons
+            const boxH = (narrow ? Math.min(height * 0.58, width * 1.25) : height * imageHeight) * zoom * dpr
             const boxW = boxH * baseAspect
             const boxX = width * 0.5 * dpr - boxW / 2
-            const boxY = 0
+            const boxY = narrow ? height * 0.3 * dpr : 0
 
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.uniform2f(U.res, canvas.width, canvas.height)
@@ -470,7 +473,7 @@ export default function SuitUpFX(props: Props) {
 
     return (
         <div ref={stageRef} className="fx-suitup-stage" style={{ ...style, position: "relative", width: "100%", height: "100%", overflow: "hidden", touchAction: "pan-y", pointerEvents: "none" }}>
-            <style dangerouslySetInnerHTML={{ __html: `.fx-suitup-stage{container-type:inline-size}.fx-suitup-fallback{height:${imageHeight * 100}%}@container (max-width: 699.98px){.fx-suitup-fallback{height:${Math.min(imageHeight, 0.78) * 100}%}}` }} />
+            <style dangerouslySetInnerHTML={{ __html: `.fx-suitup-stage{container-type:inline-size}.fx-suitup-fallback{height:${imageHeight * 100}%}@container (max-width: 809.98px){.fx-suitup-fallback{height:min(58%,125cqw);bottom:30%!important}}` }} />
             <img
                 ref={fallbackRef}
                 className="fx-suitup-fallback"
@@ -486,8 +489,10 @@ export default function SuitUpFX(props: Props) {
                     transform: "translateX(-50%)",
                     transition: "opacity 0.4s ease",
                     pointerEvents: "none",
-                    WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 10%)",
-                    maskImage: "linear-gradient(to top, transparent 0%, #000 10%)",
+                    WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 10%), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)",
+                    maskImage: "linear-gradient(to top, transparent 0%, #000 10%), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)",
+                    WebkitMaskComposite: "source-in",
+                    maskComposite: "intersect",
                 }}
             />
             <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", opacity: 0, transition: "opacity 0.6s ease", pointerEvents: "none" }} />

@@ -8,17 +8,12 @@ const p = {
     name1: "GRACE",
     name2: "OTHMANE",
     alias1: "GRACE",
-    alias2: "MATABO",
+    alias2: "OTHMANE",
     intro: "Graphiste designer à Paris. Branding, identité visuelle, direction artistique, motion design et design d’application.",
     file: "DOSSIER 001 / CIVIL",
     fileEnd: "DOSSIER 001 / RUAH STUDIO",
-    coords: "48.857° N 2.352° E",
     meter: "Mode studio",
-    statusLabel: "Statut",
-    stateStart: "Civil",
-    stateMid: "Transformation",
-    stateEnd: "Activé",
-    hint: "Défilez pour activer le studio",
+    slogan: "J’aide les marques à marquer les esprits.",
     portrait: fx("/assets/avatar/portrait-accueil-v4.webp"),
     alterEgo: fx("/assets/avatar/portrait-sourire-v3.webp"),
 }
@@ -40,21 +35,21 @@ const p = {
             <div class="vf">
                 <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
                 <div class="file a-up1"><span class="dot"></span><p class="t-mono" data-name="File Label">{p.file}</p></div>
-                <p class="t-mono coords a-up1">{p.coords}</p>
+                <p class="t-mono meter a-up1">{p.meter} <span class="accent" data-name="Percent">000%</span></p>
                 <div class="bottom a-up2">
-                    <p class="t-small intro">{p.intro}</p>
-                    <div class="meter">
-                        <div class="row"><p class="t-mono dim">{p.meter}</p><p class="t-mono accent" data-name="Percent">000%</p></div>
-                        <div class="bar"><div class="fill" data-name="Meter Fill"></div></div>
-                        <div class="row"><p class="t-mono dim">{p.statusLabel}</p><p class="t-mono sig" data-name="Status Value">{p.stateStart}</p></div>
+                    <div class="lead">
+                        <p class="slogan">{p.slogan}</p>
+                        <div class="ctas">
+                            <a class="cta solid" href="/work">Voir mes projets</a>
+                            <a class="cta" href="/contact">Me contacter</a>
+                        </div>
                     </div>
+                    <p class="t-small intro">{p.intro}</p>
                 </div>
-                <div class="hintrow"><div class="hint" data-name="Hint"><p class="t-mono">{p.hint}</p><span class="hline"></span></div></div>
             </div>
         </div>
         <div class="data" aria-hidden="true">
             <p data-name="Alias 1">{p.alias1}</p><p data-name="Alias 2">{p.alias2}</p>
-            <p data-name="State Mid">{p.stateMid}</p><p data-name="State End">{p.stateEnd}</p>
             <p data-name="File Label End">{p.fileEnd}</p>
         </div>
     </div>
@@ -78,7 +73,7 @@ const p = {
     .fade { position: absolute; left: 0; bottom: 0; width: 100%; height: 38%; pointer-events: none; background: linear-gradient(0deg, var(--bg) 8%, rgba(7, 8, 10, 0) 100%); }
     .names { position: absolute; inset: 0; display: flex; pointer-events: none; padding: 0 3%; }
     .col { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-top: 70px; }
-    .nm { user-select: none; white-space: nowrap; font-size: clamp(72px, 22vw, 420px); will-change: transform; }
+    .nm { user-select: none; white-space: nowrap; font-size: clamp(72px, min(19vw, 31svh), 420px); will-change: transform; }
     .n2wrap { width: 100%; }
     .n2 { text-align: right; color: var(--accent); opacity: 0.92; }
     .hud { position: absolute; inset: 0; padding: 88px 3% 28px; pointer-events: none; display: flex; }
@@ -90,18 +85,18 @@ const p = {
     .br { right: 0; bottom: 0; border-bottom-width: 1px; border-right-width: 1px; }
     .file { position: absolute; left: 28px; top: 22px; display: flex; align-items: center; gap: 10px; }
     .dot { width: 7px; height: 7px; border-radius: 7px; background: var(--accent); box-shadow: 0 0 12px 0 var(--accent); }
-    .coords { position: absolute; right: 28px; top: 22px; opacity: 0.6; }
-    .bottom { position: absolute; left: 0; bottom: 0; width: 100%; padding: 0 28px 24px; display: flex; justify-content: space-between; align-items: flex-end; }
-    .intro { width: 300px; opacity: 0.78; }
-    .meter { width: 220px; display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; justify-content: space-between; }
-    .dim { opacity: 0.6; }
-    .sig { color: var(--signal); }
-    .bar { height: 2px; background: var(--line); overflow: clip; }
-    .fill { height: 100%; background: var(--accent); box-shadow: 0 0 10px 0 var(--accent); transform: scaleX(0); transform-origin: left; }
-    .hintrow { position: absolute; left: 0; bottom: 24px; width: 100%; display: flex; justify-content: center; }
-    .hint { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .hline { width: 1px; height: 36px; background: linear-gradient(180deg, var(--accent) 0%, rgba(0, 0, 0, 0) 100%); }
+    .meter { position: absolute; right: 28px; top: 22px; }
+    .bottom { position: absolute; left: 0; bottom: 0; width: 100%; padding: 0 28px 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; box-sizing: border-box; }
+    .lead { display: flex; flex-direction: column; gap: 20px; }
+    .slogan { margin: 0; font-family: var(--f-body); font-size: 26px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; color: var(--high); }
+    .ctas { display: flex; gap: 12px; }
+    .cta { box-sizing: border-box; min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font-family: var(--f-body); font-size: 16px; font-weight: 500; color: var(--high); background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--outline); pointer-events: auto; transition: transform .4s var(--ease), border-color .3s var(--ease), filter .3s var(--ease); }
+    .cta:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .cta.solid { background: var(--accent); border-color: var(--accent); color: #07080A; }
+    .cta.solid:hover { filter: brightness(1.1); }
+    .cta:focus-visible { outline: 2px solid var(--high); outline-offset: 3px; }
+    /* Marge à droite : la bulle de l'assistant ne recouvre pas le texte */
+    .intro { width: 310px; margin-right: 170px; opacity: 0.85; }
     .data { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 
     /* Animations d'entrée (appearEffect onMount) */
@@ -120,19 +115,22 @@ const p = {
     @media (max-width: 1199.98px) {
         .names { z-index: 2; }
         .col { padding-top: 55px; }
-        .hintrow { display: none; }
+        .intro { display: none; }
     }
     @media (max-width: 809.98px) {
         .hero { height: 180vh; }
         .names { padding: 0 5%; }
         .col { padding-top: 40px; }
-        .coords { display: none; }
-        .bottom { flex-direction: column; align-items: flex-start; gap: 29.2px; }
-        .intro { width: 100%; max-width: 320px; }
-        .meter { width: 100%; }
+        .meter { display: none; }
+        @media (max-height: 740px) { .file { display: none; } }
+        .bottom { padding: 0 16px 76px; }
+        .lead { width: 100%; gap: 18px; }
+        .slogan { font-size: 22px; }
+        .ctas { gap: 10px; }
+        .cta { flex: 1; padding: 0 10px; }
         /* Sur téléphone, le nom descend au niveau du cou pour laisser le visage dégagé */
-        .col { justify-content: flex-end; padding-top: 0; padding-bottom: max(calc(22vh + 24px), 200px); }
-        .nm { font-size: 80px; }
+        .col { justify-content: flex-end; padding-top: 0; padding-bottom: 258px; }
+        .nm { font-size: min(25vw, 11.5svh); }
     }
     /* Contour blanc autour de OTHMANE en mode sombre ; il disparaît en mode clair */
     .n2 { opacity: 1; text-shadow: 2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff, 1.5px 1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px -1.5px 0 #fff; transition: text-shadow .45s ease; }

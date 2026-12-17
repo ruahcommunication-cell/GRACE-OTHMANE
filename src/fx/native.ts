@@ -122,6 +122,7 @@ export function originScrub(root: HTMLElement) {
 export function suitUpHero(root: HTMLElement & { __suitUp?: { scan: number; raw: number } }) {
     let copy: Record<string, string> | null = null
     const scrambleTo = (el: HTMLElement | null, from: string, to: string, k: number, time: number) => {
+        if (from === to) return setText(el, to) // même nom du début à la fin : pas de brouillage
         const len = Math.max(from.length, to.length)
         let out = ""
         for (let i = 0; i < len; i++) {

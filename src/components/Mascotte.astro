@@ -23,7 +23,11 @@
 @keyframes ruahBlink{50%{opacity:.25}}
 #ruah-m-close{position:absolute;right:4px;bottom:120px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:14px;line-height:22px;cursor:pointer;opacity:0;transition:opacity .2s}
 #ruah-mascotte:hover #ruah-m-close{opacity:1}
-@media (max-width:600px){#ruah-mascotte{right:14px;bottom:76px}#ruah-m-btn,#ruah-m-cv{width:118px;height:118px}#ruah-m-pill{font-size:12px}#ruah-m-close{bottom:72px;opacity:1}}
+@media (max-width:600px){#ruah-mascotte{right:14px;bottom:76px}#ruah-m-btn,#ruah-m-cv{width:118px;height:118px}#ruah-m-pill{font-size:12px}#ruah-m-close{bottom:72px;opacity:1}
+/* Premier écran de l'accueil sur téléphone : la bulle se range à gauche, sans texte, pour ne pas cacher les boutons */
+#ruah-mascotte.ruah-range.idle{right:auto;left:-6px;bottom:-4px}#ruah-mascotte.ruah-range.idle #ruah-m-close{display:none}}
+/* Sur le premier écran, la bulle reste sans texte pour ne pas cacher le nom */
+#ruah-mascotte.ruah-range.idle:not(.ruah-note) #ruah-m-pill{display:none}
 </style>
 <script is:inline type="module">
 (() => {
@@ -179,11 +183,21 @@
       if (my === token) stopUI(e && e.name === "NotAllowedError" ? "Autorisez le micro pour me parler" : "Oups, réessayez dans un instant");
     }
   }
-  function stopUI(label) { conv = null; mode = "idle"; setState("idle", label || "Une question ? Parlez-moi"); }
+  function stopUI(label) { conv = null; mode = "idle"; setState("idle", label || "Une question ? Parlez-moi"); root.classList.toggle("ruah-note", !!label); }
   async function stop() { token++; const c = conv; stopUI(); try { await c?.endSession(); } catch (e) {} }
 
   document.getElementById("ruah-m-btn").addEventListener("click", () => { (conv || root.classList.contains("connecting") || root.classList.contains("listening")) ? stop() : start(); });
   document.getElementById("ruah-m-close").addEventListener("click", (e) => { e.stopPropagation(); stop(); root.classList.add("ruah-hidden"); });
   setState("idle");
+  // Suit la présence des boutons du premier écran (la bulle persiste d'une page à l'autre)
+  let io = null;
+  const watch = () => {
+    io?.disconnect(); root.classList.remove("ruah-range");
+    const c = document.querySelector(".hero .ctas");
+    if (!c) return;
+    io = new IntersectionObserver((en) => root.classList.toggle("ruah-range", en[en.length - 1].isIntersecting));
+    io.observe(c);
+  };
+  document.addEventListener("astro:page-load", watch); watch();
 })();
 </script>
