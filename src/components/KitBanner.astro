@@ -1,37 +1,36 @@
 ---
-// Bloc « Vous êtes graphiste ? » en bas de l'accueil : mène vers la page /kit, où se trouvent le détail et l'achat.
+// Bande fine « Vous êtes graphiste ? » en bas de l'accueil : mène vers la page /kit, où se trouvent le détail et l'achat.
 // L'ancre #templates est conservée pour que les anciens liens vers le kit arrivent toujours au bon endroit.
-const rows = [["03", "06", "01", "07", "08", "10"], ["09", "02", "05", "04", "10", "06"]]
+const pages = ["01", "06", "08"]
 ---
 <section class="kitb" id="templates" aria-labelledby="kitb-title">
-    <div class="wall" aria-hidden="true">
-        {rows.map((r) => <div class="row">{r.map((n) => <img src={`/assets/templates/page-${n}.jpg`} alt="" loading="lazy" width="900" height="506" />)}</div>)}
-    </div>
-    <div class="veil" aria-hidden="true"></div>
-    <div class="in" data-appear>
-        <h2 class="t-h1" id="kitb-title">Vous êtes graphiste&nbsp;?</h2>
-        <p class="t-body txt">Le Kit Identité Visuelle&nbsp;: 22 pages prêtes à remplir, sur Canva ou Figma. Dès 19&nbsp;€.</p>
+    <div class="in">
+        <div class="pages" aria-hidden="true">
+            {pages.map((n) => <img src={`/assets/templates/page-${n}.jpg`} alt="" loading="lazy" width="900" height="506" />)}
+        </div>
+        <div class="txt">
+            <h2 class="t-h2" id="kitb-title">Vous êtes graphiste&nbsp;?</h2>
+            <p class="t-body">Le Kit Identité Visuelle, 22 pages pour Canva ou Figma. Dès 19&nbsp;€.</p>
+        </div>
         <a class="cta" href="/kit">Découvrir le kit</a>
     </div>
 </section>
 
 <style>
-    .kitb { position: relative; width: 100%; min-height: 440px; padding: 72px; box-sizing: border-box; overflow: clip; display: flex; align-items: center; justify-content: center; }
-    .wall { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; gap: 16px; transform: translate(-50%, -50%) rotate(-4deg); }
-    .row { display: flex; gap: 16px; }
-    .row:nth-child(2) { margin-left: -140px; }
-    .row img { width: max(360px, 25vw); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; flex: none; }
-    .veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 80%, transparent); }
-    .in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
-    .txt { color: var(--high); font-size: 19px; max-width: 720px; }
-    .cta { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; background: var(--accent); color: #07080A; font-family: var(--f-body); font-size: 17px; font-weight: 500; transition: transform .4s var(--ease), filter .3s var(--ease); }
+    .kitb { width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .in { box-sizing: border-box; width: 100%; max-width: 1344px; margin: 0 auto; padding: 28px 72px; display: flex; align-items: center; gap: 36px; }
+    .pages { display: flex; flex: none; }
+    .pages img { width: 150px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line-strong); transition: transform .5s var(--ease); }
+    .pages img + img { margin-left: -70px; box-shadow: -8px 0 20px rgba(0, 0, 0, .35); }
+    .kitb:hover .pages img:nth-child(1) { transform: translateX(-10px) rotate(-2deg); }
+    .kitb:hover .pages img:nth-child(3) { transform: translateX(10px) rotate(2deg); }
+    .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .cta { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; white-space: nowrap; background: var(--accent); color: #07080A; font-family: var(--f-body); font-size: 16px; font-weight: 500; transition: transform .4s var(--ease), filter .3s var(--ease); }
     .cta:hover { transform: translateY(-2px); filter: brightness(1.1); }
     .cta:focus-visible { outline: 2px solid var(--high); outline-offset: 4px; }
+    @media (max-width: 1199.98px) { .in { padding: 28px 48px; gap: 28px; } .pages img { width: 120px; } }
     @media (max-width: 809.98px) {
-        .kitb { min-height: 380px; padding: 56px 20px; }
-        .row img { width: 230px; }
-        .row, .wall { gap: 10px; }
-        .veil { background: color-mix(in srgb, var(--bg) 84%, transparent); }
-        .txt { font-size: 17px; }
+        .in { padding: 32px 20px; flex-direction: column; align-items: flex-start; gap: 20px; }
     }
+    @media (prefers-reduced-motion: reduce) { .pages img { transition: none; } }
 </style>

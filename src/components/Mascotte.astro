@@ -25,9 +25,7 @@
 #ruah-mascotte:hover #ruah-m-close{opacity:1}
 @media (max-width:600px){#ruah-mascotte{right:14px;bottom:76px}#ruah-m-btn,#ruah-m-cv{width:118px;height:118px}#ruah-m-pill{font-size:12px}#ruah-m-close{bottom:72px;opacity:1}
 /* Premier écran de l'accueil sur téléphone : la bulle se range à gauche, sans texte, pour ne pas cacher les boutons */
-#ruah-mascotte.ruah-range.idle{right:auto;left:-6px;bottom:-4px}#ruah-mascotte.ruah-range.idle #ruah-m-close{display:none}}
-/* Sur le premier écran, la bulle reste sans texte pour ne pas cacher le nom */
-#ruah-mascotte.ruah-range.idle:not(.ruah-note) #ruah-m-pill{display:none}
+#ruah-mascotte.ruah-range.idle{right:auto;left:-6px;bottom:-4px}#ruah-mascotte.ruah-range.idle #ruah-m-close,#ruah-mascotte.ruah-range.idle:not(.ruah-note) #ruah-m-pill{display:none}}
 </style>
 <script is:inline type="module">
 (() => {
