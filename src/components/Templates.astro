@@ -1,5 +1,5 @@
 ---
-// Section « Templates » de l'accueil : vitrine du Kit Identité Visuelle, placée après les logos.
+// Vitrine du Kit Identité Visuelle (page /kit) : aperçu des pages, détail et achat.
 import ArrowLink from "./ArrowLink.astro"
 
 const kit = {
@@ -35,7 +35,7 @@ const live = Boolean(stripeKey)
                 <p class="t-mono c-low">Ressources pour graphistes</p>
             </div>
             <div class="title-row">
-                <h2 class="t-h1">{kit.name}</h2>
+                <h1 class="t-h1">{kit.name}</h1>
                 <p class="t-body intro">{kit.text}</p>
             </div>
         </div>
@@ -149,7 +149,7 @@ const live = Boolean(stripeKey)
 </script>
 
 <style>
-    .templates { width: 100%; padding: 140px 0; display: flex; flex-direction: column; align-items: center; gap: 56px; overflow: hidden; }
+    .templates { width: 100%; padding: 80px 0 140px; display: flex; flex-direction: column; align-items: center; gap: 56px; overflow: hidden; }
     .content { width: 100%; max-width: 1344px; padding: 0 72px; display: flex; flex-direction: column; }
     .header { display: flex; flex-direction: column; gap: 24px; }
     .mh { display: flex; align-items: center; gap: 16px; }
@@ -206,14 +206,14 @@ const live = Boolean(stripeKey)
     .pay-msg:empty { display: none; }
 
     @media (max-width: 1199.98px) {
-        .templates { padding: 120px 0; }
+        .templates { padding: 72px 0 120px; }
         .content { padding: 0 48px; }
         .title-row { flex-direction: column; align-items: flex-start; }
         .grid { grid-template-columns: 1fr; }
         .page { width: 340px; }
     }
     @media (max-width: 809.98px) {
-        .templates { padding: 96px 0; gap: 40px; }
+        .templates { padding: 48px 0 96px; gap: 40px; }
         .content { padding: 0 20px; }
         .intro { width: 100%; }
         .offers { grid-template-columns: 1fr; }

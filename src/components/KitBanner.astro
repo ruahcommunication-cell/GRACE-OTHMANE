@@ -1,0 +1,37 @@
+---
+// Bloc « Vous êtes graphiste ? » en bas de l'accueil : mène vers la page /kit, où se trouvent le détail et l'achat.
+// L'ancre #templates est conservée pour que les anciens liens vers le kit arrivent toujours au bon endroit.
+const rows = [["03", "06", "01", "07", "08", "10"], ["09", "02", "05", "04", "10", "06"]]
+---
+<section class="kitb" id="templates" aria-labelledby="kitb-title">
+    <div class="wall" aria-hidden="true">
+        {rows.map((r) => <div class="row">{r.map((n) => <img src={`/assets/templates/page-${n}.jpg`} alt="" loading="lazy" width="900" height="506" />)}</div>)}
+    </div>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="in" data-appear>
+        <h2 class="t-h1" id="kitb-title">Vous êtes graphiste&nbsp;?</h2>
+        <p class="t-body txt">Le Kit Identité Visuelle&nbsp;: 22 pages prêtes à remplir, sur Canva ou Figma. Dès 19&nbsp;€.</p>
+        <a class="cta" href="/kit">Découvrir le kit</a>
+    </div>
+</section>
+
+<style>
+    .kitb { position: relative; width: 100%; min-height: 440px; padding: 72px; box-sizing: border-box; overflow: clip; display: flex; align-items: center; justify-content: center; }
+    .wall { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; gap: 16px; transform: translate(-50%, -50%) rotate(-4deg); }
+    .row { display: flex; gap: 16px; }
+    .row:nth-child(2) { margin-left: -140px; }
+    .row img { width: max(360px, 25vw); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; flex: none; }
+    .veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 80%, transparent); }
+    .in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+    .txt { color: var(--high); font-size: 19px; max-width: 720px; }
+    .cta { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; background: var(--accent); color: #07080A; font-family: var(--f-body); font-size: 17px; font-weight: 500; transition: transform .4s var(--ease), filter .3s var(--ease); }
+    .cta:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .cta:focus-visible { outline: 2px solid var(--high); outline-offset: 4px; }
+    @media (max-width: 809.98px) {
+        .kitb { min-height: 380px; padding: 56px 20px; }
+        .row img { width: 230px; }
+        .row, .wall { gap: 10px; }
+        .veil { background: color-mix(in srgb, var(--bg) 84%, transparent); }
+        .txt { font-size: 17px; }
+    }
+</style>
