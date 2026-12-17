@@ -64,7 +64,6 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
     }, [active, seen])
 
     const p = powers[active]
-    const code = (i: number) => `SP-${String(i + 1).padStart(2, "0")}`
     return (
         <section ref={rootRef} className="pw" data-name="Powers HUD">
             <h2 className="sr-only">{label}</h2>
@@ -88,7 +87,7 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
                                 onClick={() => { setActive(i); setHold(true) }}
                                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(i) } }}
                             >
-                                <p className="t-mono pw-code">{code(i)}</p>
+                                <img className="pw-thumb" src={pw.image} alt="" loading="lazy" width="60" height="42" style={pw.fit ? { objectPosition: pw.fit } : undefined} />
                                 <div className="pw-name">
                                     <p className="t-power pw-spacer" aria-hidden="true">{pw.name}</p>
                                     <p className="t-power pw-text">{pw.name}</p>
@@ -101,7 +100,7 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
                 <div className="pw-gap" />
                 <div className="pw-panel">
                     <div className="pw-bar">
-                        <p className="t-mono" style={{ color: "var(--signal)" }}>En preuve / {code(active)}</p>
+                        <p className="t-mono" style={{ color: "var(--signal)" }}>En preuve</p>
                         <p className="t-mono c-mid">{p.project}</p>
                     </div>
                     <a className="pw-shots" href={p.link} aria-label={`${p.linkLabel} : ${p.project}`}>
