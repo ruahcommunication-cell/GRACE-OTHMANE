@@ -1,0 +1,157 @@
+---
+// Section « En mouvement » : les vidéos empilées comme un jeu de cartes. La carte du dessus se lit au clic ;
+// on passe à la suivante avec les flèches, en cliquant une carte derrière ou en glissant.
+interface Video { name: string; cat: string; n: string; url: string; img: string; wide?: boolean }
+interface Props { videos: Video[] }
+const { videos } = Astro.props
+const total = String(videos.length).padStart(2, "0")
+---
+<section class="motion" id="motion">
+    <div class="content" data-deck>
+        <div class="side">
+            <div class="mh">
+                <p class="t-mono accent">//</p>
+                <p class="t-mono">Motion design</p>
+                <p class="t-mono c-low">{total} vidéos</p>
+            </div>
+            <h2 class="t-h1">En mouvement</h2>
+            <p class="t-body intro">Logos animés, brand reels et intros : quand l’identité visuelle prend vie.</p>
+            <div class="now" aria-live="polite">
+                <p class="t-mono accent" data-cat>{videos[0].n} · {videos[0].cat}</p>
+                <p class="name" data-name>{videos[0].name}</p>
+            </div>
+            <div class="nav">
+                <button type="button" data-prev aria-label="Vidéo précédente">←</button>
+                <button type="button" class="next" data-next aria-label="Vidéo suivante">→</button>
+                <p class="t-mono c-mid"><span data-pos>{videos[0].n}</span> / {total}</p>
+            </div>
+        </div>
+        <div class="deck" data-cards>
+            {videos.map((v, i) => (
+                <button type="button" class:list={["card", { wide: v.wide }]} style={`--p:${i}`} data-p={i} data-n={v.n} data-cat={v.cat} data-name={v.name} aria-label={`Lire la vidéo ${v.name}, ${v.cat}`} tabindex={i > 3 ? -1 : undefined}>
+                    <img src={v.img} alt="" loading="lazy" draggable="false" />
+                    <video src={v.url} playsinline preload="none"></video>
+                    <span class="num t-mono">{v.n}</span>
+                    <span class="play" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 30 34"><path d="M4 2 L28 17 L4 32 Z" fill="currentColor" /></svg></span>
+                </button>
+            ))}
+        </div>
+    </div>
+</section>
+
+<script>
+    function init() {
+        const root = document.querySelector<HTMLElement>("[data-deck]")
+        if (!root || root.dataset.init) return
+        root.dataset.init = "1"
+        const deck = root.querySelector<HTMLElement>("[data-cards]")!
+        const cards = [...deck.querySelectorAll<HTMLButtonElement>(".card")]
+        const N = cards.length
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+        const vid = (c: HTMLElement) => c.querySelector("video")!
+        const q = (s: string) => root.querySelector<HTMLElement>(s)!
+        let top = 0
+        let busy = false
+        const place = () => {
+            cards.forEach((c, i) => {
+                const p = (i - top + N) % N
+                c.classList.remove("out")
+                c.dataset.p = String(p)
+                c.style.setProperty("--p", String(p))
+                c.tabIndex = p > 3 ? -1 : 0
+                c.setAttribute("aria-label", `${p ? "Passer à" : "Lire"} la vidéo ${c.dataset.name}, ${c.dataset.cat}`)
+            })
+            const c = cards[top]
+            q("[data-cat]").textContent = `${c.dataset.n} · ${c.dataset.cat}`
+            q("[data-name]").textContent = c.dataset.name!
+            q("[data-pos]").textContent = c.dataset.n!
+        }
+        const stop = (c: HTMLElement) => { const v = vid(c); v.pause(); if (v.readyState) v.currentTime = 0; c.classList.remove("playing", "started") }
+        const play = (c: HTMLElement) => { c.classList.add("started"); vid(c).play().catch(() => stop(c)) }
+        const go = (d: number, autoplay = false) => {
+            if (busy) return
+            stop(cards[top])
+            const end = () => { top = (top + d + N) % N; place(); busy = false; if (autoplay) play(cards[top]) }
+            // En avant, la carte du dessus part sur le côté avant de passer sous la pile
+            if (d > 0 && !reduced.matches) { busy = true; cards[top].classList.add("out"); window.setTimeout(end, 260) }
+            else end()
+        }
+        // Glisser : vers la gauche pour la suivante, vers la droite pour la précédente
+        let x0: number | null = null
+        let y0 = 0
+        let dragged = false
+        deck.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; dragged = false })
+        deck.addEventListener("pointercancel", () => { x0 = null })
+        const release = (e: PointerEvent) => {
+            if (!root.isConnected) return window.removeEventListener("pointerup", release)
+            if (x0 === null) return
+            const dx = e.clientX - x0
+            const dy = e.clientY - y0
+            x0 = null
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { dragged = true; window.setTimeout(() => { dragged = false }, 60); go(dx < 0 ? 1 : -1) }
+        }
+        window.addEventListener("pointerup", release)
+        cards.forEach((c) => {
+            const v = vid(c)
+            c.addEventListener("click", () => {
+                if (dragged || busy) return
+                const p = Number(c.dataset.p)
+                if (p) return go(p)
+                v.paused ? play(c) : v.pause()
+            })
+            v.addEventListener("play", () => c.classList.add("playing"))
+            v.addEventListener("pause", () => c.classList.remove("playing"))
+            v.addEventListener("ended", () => go(1, true))
+        })
+        q("[data-next]").addEventListener("click", () => go(1))
+        q("[data-prev]").addEventListener("click", () => go(-1))
+        // La vidéo se met en pause quand la section sort de l'écran
+        new IntersectionObserver((en) => { if (!en[0].isIntersecting) vid(cards[top]).pause() }).observe(deck)
+    }
+    document.addEventListener("astro:page-load", init)
+</script>
+
+<style>
+    .motion { width: 100%; padding: 120px 72px; box-sizing: border-box; overflow: clip; display: flex; justify-content: center; }
+    .content { width: 100%; max-width: 1200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 72px; align-items: center; }
+    .side { display: flex; flex-direction: column; align-items: flex-start; }
+    .mh { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .intro { max-width: 360px; margin-top: 20px; }
+    .now { width: 100%; max-width: 420px; margin: 44px 0 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .name { margin: 8px 0 0; font-family: var(--f-display); font-size: 46px; font-weight: 900; line-height: 1; text-transform: uppercase; color: var(--high); }
+    .nav { display: flex; align-items: center; gap: 12px; }
+    .nav button { width: 54px; height: 54px; padding: 0; background: none; border: 1px solid var(--line-strong); color: var(--high); font-size: 20px; cursor: pointer; transition: border-color .3s var(--ease), filter .3s var(--ease); }
+    .nav button:hover { border-color: var(--accent); }
+    .nav .next { background: var(--accent); border-color: var(--accent); color: #07080A; }
+    .nav .next:hover { filter: brightness(1.1); }
+    .nav p { margin-left: 10px; }
+    .nav button:focus-visible, .card:focus-visible { outline: 2px solid var(--high); outline-offset: 3px; }
+
+    .deck { --step: 70px; position: relative; height: 650px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .card { position: absolute; left: 4%; top: 50px; width: 330px; aspect-ratio: 9 / 16; padding: 0; overflow: hidden; cursor: pointer; border: 1px solid rgba(255, 255, 255, .22); border-radius: 22px; background: #0F1013; box-shadow: -18px 24px 50px rgba(0, 0, 0, .5); transform-origin: 50% 100%; z-index: calc(20 - var(--p)); transform: translate(calc(var(--p) * var(--step)), calc(var(--p) * -16px)) rotate(calc(var(--p) * 5deg)) scale(calc(1 - var(--p) * .05)); filter: brightness(calc(1 - var(--p) * .17)); transition: transform .65s var(--ease), opacity .4s, filter .5s; }
+    .card[data-p="4"], .card[data-p="5"] { opacity: 0; pointer-events: none; }
+    .card.out { transform: translate(-115%, 10px) rotate(-14deg); opacity: 0; }
+    .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .card video { opacity: 0; transition: opacity .3s; }
+    .card.started video { opacity: 1; }
+    /* Vidéo en largeur : affichée en entier pendant la lecture */
+    .card.wide { background: #E8E4F4; }
+    .card.wide.started img { opacity: 0; }
+    .card.wide video { object-fit: contain; }
+    .num { position: absolute; right: 14px; top: 14px; padding: 5px 9px; border-radius: 99px; background: #07080A; color: #fff; }
+    .play { position: absolute; left: 18px; bottom: 18px; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #07080A; display: grid; place-items: center; transition: opacity .3s, transform .4s var(--ease); }
+    .card:hover .play { transform: scale(1.08); }
+    .card:not([data-p="0"]) .play, .card.playing .play { opacity: 0; }
+
+    @media (max-width: 1199.98px) { .motion { padding: 110px 48px; } .content { gap: 48px; } .deck { --step: 46px; height: 560px; } .card { width: 270px; left: 0; } }
+    @media (max-width: 809.98px) {
+        .motion { padding: 88px 20px; }
+        .content { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        .now { margin: 24px 0 20px; }
+        .name { font-size: 40px; }
+        .deck { --step: 32px; height: 500px; }
+        .card { width: 62%; max-width: 250px; left: 2%; top: 46px; border-radius: 18px; }
+        .play { width: 52px; height: 52px; left: 14px; bottom: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>

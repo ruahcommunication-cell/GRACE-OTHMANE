@@ -4,6 +4,7 @@ import Hero from "../components/Hero.astro"
 import Story from "../components/Story.astro"
 import Testimonials from "../components/Testimonials.astro"
 import KitBanner from "../components/KitBanner.astro"
+import VideoDeck from "../components/VideoDeck.astro"
 import Logos from "../components/Logos.astro"
 import MissionTunnel from "../fx/MissionTunnel"
 import Powers from "../fx/Powers"
@@ -23,14 +24,13 @@ const items = projects.map((p) => ({
 }))
 
 const videos = [
+    { src: "p7rZV44Vx7N5byU7EkGozRrgpn4.mp4", poster: "xbq47QjzWM2exmPzVV6UHAVmObQ.jpg", name: "ruah studio", cat: "Intro" },
     { src: "hDaglaFD52C1S7Mlt5aXGaknu4.mp4", poster: "XYMdbW4Kqdxt2Qm1ZH8h5xuHE.jpg", name: "Solène", cat: "Logo animé", wide: true },
     { src: "v01xbqzRBFw3ZHCrXhZeupiW78.mp4", poster: "2XzZZSy6ku2IiktnulXF8gixVs.jpg", name: "Grace Othmane", cat: "Intro" },
     { src: "WwbTvbzv5wEmobw8SqYbb4tGJw.mp4", poster: "UkMWWaabsXBXdQ2BrhEoVExVk.jpg", name: "Onde", cat: "Brand reel" },
     { src: "GDJesn5hzEAYFckU49ZZMBK6DA.mp4", poster: "T5JsWUCU3h8wbbYYXcdBdD0N00.jpg", name: "Onde", cat: "Animation de logo" },
     { src: "8RdUIlgYOq8wIh7kQETnBkE584.mp4", poster: "tCSRcl3f4OGx2XDxZsXmQcxa9k.jpg", name: "Onde", cat: "Packaging liquid glass" },
-    { src: "p7rZV44Vx7N5byU7EkGozRrgpn4.mp4", poster: "xbq47QjzWM2exmPzVV6UHAVmObQ.jpg", name: "ruah studio", cat: "Intro" },
 ].map((v, i) => ({ ...v, n: String(i + 1).padStart(2, "0"), url: fx(v.src), img: fx(v.poster) }))
-const feature = videos[0]
 
 const powers = [
     { name: "Branding", text: "Positionnement, ton et personnalité : les fondations sur lesquelles toute votre marque se construit.", stats: "92, 70, 96, 88, 64" },
@@ -62,52 +62,7 @@ const powers = [
         </div>
     </section>
 
-    <section class="motion" id="motion">
-        <div class="content">
-            <div class="header">
-                <div class="mh">
-                    <h2 class="sr-only">Motion design</h2>
-                    <p class="t-mono accent">//</p>
-                    <p class="t-mono">Motion design</p>
-                    <p class="t-mono c-low">06 vidéos</p>
-                </div>
-                <div class="title-row">
-                    <h1 class="t-h1">En mouvement</h1>
-                    <p class="t-body intro">Logos animés, brand reels et intros : quand l’identité visuelle prend vie.</p>
-                </div>
-            </div>
-            <div class="reel" data-reel>
-                <div class="stage-col">
-                    <div class="stage" data-appear>
-                        <video data-stage src={feature.url} poster={feature.img} playsinline preload="metadata"></video>
-                        <div class="shade"></div>
-                        <button type="button" class="play" data-play aria-label="Lire la vidéo">
-                            <svg class="i-play" width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M4 2 L28 17 L4 32 Z" fill="currentColor" /></svg>
-                            <svg class="i-pause" width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><rect x="3" y="2" width="8" height="28" fill="currentColor" /><rect x="17" y="2" width="8" height="28" fill="currentColor" /></svg>
-                        </button>
-                        <div class="meta">
-                            <div class="meta-l">
-                                <p class="t-mono accent" data-meta-cat>{feature.n} · {feature.cat}</p>
-                                <p class="name" data-meta-name>{feature.name}</p>
-                            </div>
-                            <p class="t-mono c-mid hint">Cliquez pour lire</p>
-                        </div>
-                    </div>
-                    <div class="bar"><span data-progress></span></div>
-                </div>
-                <div class="list">
-                    <p class="t-mono c-low">À suivre</p>
-                    {videos.map((v, i) => (
-                        <button type="button" class:list={["row", { on: i === 0 }]} data-item={i} data-src={v.url} data-poster={v.img} data-n={v.n} data-cat={v.cat} data-name={v.name} data-wide={v.wide ? "1" : ""}>
-                            <img src={v.img} alt="" loading="lazy" />
-                            <span class="txt"><span class="t-mono num">{v.n} · {v.cat}</span><span class="rname">{v.name}</span></span>
-                            <span class="t-mono now">En lecture</span>
-                        </button>
-                    ))}
-                </div>
-            </div>
-        </div>
-    </section>
+    <VideoDeck videos={videos} />
 
     <Powers
         client:visible
@@ -124,115 +79,9 @@ const powers = [
     <KitBanner />
 </Site>
 
-<script>
-    function initReel() {
-        const root = document.querySelector<HTMLElement>("[data-reel]")
-        if (!root || root.dataset.init) return
-        root.dataset.init = "1"
-        const video = root.querySelector<HTMLVideoElement>("[data-stage]")!
-        const stage = root.querySelector<HTMLElement>(".stage")!
-        const play = root.querySelector<HTMLButtonElement>("[data-play]")!
-        const bar = root.querySelector<HTMLElement>("[data-progress]")!
-        const cat = root.querySelector<HTMLElement>("[data-meta-cat]")!
-        const name = root.querySelector<HTMLElement>("[data-meta-name]")!
-        const rows = [...root.querySelectorAll<HTMLButtonElement>("[data-item]")]
-        const sync = () => { stage.classList.toggle("playing", !video.paused); play.setAttribute("aria-label", video.paused ? "Lire la vidéo" : "Mettre en pause") }
-        const toggle = () => { video.paused ? video.play().catch(() => {}) : video.pause() }
-        play.addEventListener("click", toggle)
-        video.addEventListener("click", toggle)
-        video.addEventListener("play", sync)
-        video.addEventListener("pause", sync)
-        video.addEventListener("ended", () => { const i = rows.findIndex((r) => r.classList.contains("on")); select(rows[(i + 1) % rows.length], true) })
-        video.addEventListener("timeupdate", () => { bar.style.width = video.duration ? `${(video.currentTime / video.duration) * 100}%` : "0%" })
-        const replay = (el: HTMLElement, cls: string) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls) }
-        function select(r: HTMLButtonElement, autoplay: boolean) {
-            if (autoplay) {
-                replay(stage, "swap")
-                replay(r, "buzz")
-                if ("vibrate" in navigator) navigator.vibrate?.(15)
-            }
-            rows.forEach((x) => x.classList.toggle("on", x === r))
-            stage.classList.toggle("vertical", !r.dataset.wide)
-            video.src = r.dataset.src!
-            video.poster = r.dataset.poster!
-            cat.textContent = `${r.dataset.n} · ${r.dataset.cat}`
-            name.textContent = r.dataset.name!
-            bar.style.width = "0%"
-            if (autoplay) video.play().catch(() => {})
-            sync()
-        }
-        rows.forEach((r) => r.addEventListener("click", () => select(r, true)))
-    }
-    document.addEventListener("astro:page-load", initReel)
-</script>
-
 <style>
     .projects { position: relative; width: 100%; }
     .heading-layer { position: absolute; inset: 0; pointer-events: none; }
     .pin { position: sticky; top: 0; height: 100vh; padding: 100px 0 0 6%; }
     .mission-heading { display: flex; align-items: center; gap: 16px; }
-
-    .motion { width: 100%; padding: 140px 72px; overflow: clip; display: flex; justify-content: center; }
-    .content { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 56px; }
-    .header { display: flex; flex-direction: column; gap: 24px; }
-    .mh { display: flex; align-items: center; gap: 16px; }
-    .title-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; }
-    .intro { width: 360px; }
-    .reel { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-    .stage-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .stage { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: #0F1013; overflow: hidden; }
-    .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
-    .stage.vertical video { object-fit: contain; }
-    .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 8, 10, 0) 55%, rgba(7, 8, 10, .85) 100%); transition: opacity .4s var(--ease); }
-    .play { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--accent); color: #07080A; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 20px 60px rgba(255, 90, 43, .45); transition: opacity .3s var(--ease), transform .4s var(--ease); }
-    .play:hover { transform: translate(-50%, -50%) scale(1.08); }
-    .play .i-pause { display: none; }
-    .meta { position: absolute; left: 28px; right: 28px; bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; pointer-events: none; transition: opacity .4s var(--ease); }
-    .meta-l { display: flex; flex-direction: column; gap: 6px; }
-    .name { margin: 0; font-family: var(--f-display); font-size: 52px; font-weight: 800; line-height: .9; text-transform: uppercase; color: #F2F2F2; }
-    .stage.playing .shade, .stage.playing .meta { opacity: 0; }
-    .stage.playing .play { opacity: 0; }
-    .stage.playing:hover .play { opacity: 1; }
-    .stage.playing .play .i-play { display: none; }
-    .stage.playing .play .i-pause { display: block; }
-    .bar { height: 2px; background: var(--line); }
-    .bar span { display: block; width: 0; height: 2px; background: var(--accent); }
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .list > p { margin: 0 0 4px; }
-    .row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 44px; padding: 10px; cursor: pointer; font: inherit; color: inherit; text-align: left; background: transparent; border: 1px solid var(--line); transition: border-color .3s var(--ease), background .3s var(--ease); }
-    .row:hover { border-color: var(--line-strong); }
-    .row img { width: 48px; height: 66px; object-fit: cover; flex: none; background: #1A1B20; }
-    .txt { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
-    .num { color: var(--low); }
-    .rname { font-size: 17px; font-weight: 600; color: var(--high); }
-    .now { color: var(--low); opacity: 0; white-space: nowrap; }
-    .row.on { border-color: var(--accent); background: var(--surface); }
-    .row.on .num { color: var(--accent); }
-    .row.on .now { opacity: 1; }
-    .stage.swap video { animation: reel-swap .55s var(--ease); }
-    .stage.swap::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--accent); mix-blend-mode: screen; animation: reel-flash .45s ease-out forwards; }
-    .row.buzz { animation: reel-buzz .38s ease-in-out; }
-    .row.buzz img { animation: reel-pop .45s var(--ease); }
-    @keyframes reel-swap { 0% { transform: scale(.94); opacity: .2; filter: blur(8px); } 100% { transform: scale(1); opacity: 1; filter: blur(0); } }
-    @keyframes reel-flash { 0% { opacity: .35; } 100% { opacity: 0; } }
-    @keyframes reel-buzz { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
-    @keyframes reel-pop { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) { .stage.swap video, .stage.swap::after, .row.buzz, .row.buzz img { animation: none; } }
-
-    @media (max-width: 1199.98px) {
-        .motion { padding: 120px 48px; }
-        .title-row { flex-direction: column; align-items: flex-start; gap: 16px; }
-        .reel { grid-template-columns: 1fr; }
-        .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .list > p { grid-column: 1 / -1; }
-    }
-    @media (max-width: 809.98px) {
-        .motion { padding: 96px 20px; }
-        .title-row .t-h1, .intro { width: 100%; }
-        .list { grid-template-columns: 1fr; }
-        .name { font-size: 34px; }
-        .play { width: 72px; height: 72px; }
-        .meta { left: 16px; right: 16px; bottom: 14px; }
-        .hint { display: none; }
-    }
 </style>
