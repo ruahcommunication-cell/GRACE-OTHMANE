@@ -1,9 +1,9 @@
 // Composant Framer « Services (Powers HUD) » : 5 pouvoirs qui défilent tout seuls toutes les 3,6 s,
 // survol = on fige le pouvoir (variantes « Hold »), clic/tap = on le sélectionne.
 import { useEffect, useRef, useState } from "react"
-import PowerRadar, { PowerReadouts } from "./PowerRadar"
 
-export interface Power { name: string; text: string; stats: string }
+// Chaque pouvoir est illustré par un vrai projet : image (ou vidéo muette), nom, phrase et lien
+export interface Power { name: string; text: string; project: string; proof: string; link: string; linkLabel: string; image: string; video?: string; fit?: string }
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_"
 
@@ -34,7 +34,7 @@ function Scramble({ text, className }: { text: string; className?: string }) {
     return <p ref={ref} className={className}>{text}</p>
 }
 
-export default function Powers({ label, count, activeLabel, liveLabel, axes, powers }: { label: string; count: string; activeLabel: string; liveLabel: string; axes: string; powers: Power[] }) {
+export default function Powers({ label, count, activeLabel, powers }: { label: string; count: string; activeLabel: string; powers: Power[] }) {
     const [active, setActive] = useState(0)
     const [hold, setHold] = useState(false)
     const rootRef = useRef<HTMLElement>(null)
@@ -53,6 +53,15 @@ export default function Powers({ label, count, activeLabel, liveLabel, axes, pow
         const t = window.setTimeout(() => setActive((a) => (a + 1) % powers.length), 3600)
         return () => window.clearTimeout(t)
     }, [seen, hold, active, powers.length])
+
+    // L'extrait vidéo ne tourne que lorsque son pouvoir est affiché
+    useEffect(() => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        rootRef.current?.querySelectorAll<HTMLVideoElement>(".pw-shot video").forEach((v) => {
+            if (seen && !reduced && Number(v.dataset.i) === active) { v.muted = true; v.currentTime = 24 /* le logo se dessine */; v.play().catch(() => {}) }
+            else v.pause()
+        })
+    }, [active, seen])
 
     const p = powers[active]
     const code = (i: number) => `SP-${String(i + 1).padStart(2, "0")}`
@@ -92,14 +101,24 @@ export default function Powers({ label, count, activeLabel, liveLabel, axes, pow
                 <div className="pw-gap" />
                 <div className="pw-panel">
                     <div className="pw-bar">
-                        <p className="t-mono" style={{ color: "var(--signal)" }}>Analyse / {code(active)}</p>
-                        <p className="t-mono c-low">{liveLabel}</p>
+                        <p className="t-mono" style={{ color: "var(--signal)" }}>En preuve / {code(active)}</p>
+                        <p className="t-mono c-mid">{p.project}</p>
                     </div>
-                    <div className="pw-radar"><PowerRadar stats={p.stats} axes={axes} /></div>
+                    <a className="pw-shots" href={p.link} aria-label={`${p.linkLabel} : ${p.project}`}>
+                        {powers.map((pw, i) => (
+                            <span key={i} className={`pw-shot${i === active ? " on" : ""}${pw.video ? " whole" : ""}`} aria-hidden="true">
+                                <img src={pw.image} alt="" loading="lazy" style={pw.fit ? { objectPosition: pw.fit } : undefined} />
+                                {pw.video && <video data-i={i} src={pw.video} poster={pw.image} muted loop playsInline preload="none" />}
+                            </span>
+                        ))}
+                    </a>
                     <div className="pw-info">
                         <Scramble text={p.name} className="t-panel-title" />
                         <p className="t-small c-mid pw-desc">{p.text}</p>
-                        <div className="pw-read"><PowerReadouts stats={p.stats} axes={axes} /></div>
+                        <div className="pw-proof">
+                            <p className="t-small">{p.proof}</p>
+                            <a className="t-small pw-link" href={p.link}>{p.linkLabel} →</a>
+                        </div>
                     </div>
                 </div>
             </div>

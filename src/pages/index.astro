@@ -32,12 +32,13 @@ const videos = [
     { src: "8RdUIlgYOq8wIh7kQETnBkE584.mp4", poster: "tCSRcl3f4OGx2XDxZsXmQcxa9k.jpg", name: "Onde", cat: "Packaging liquid glass" },
 ].map((v, i) => ({ ...v, n: String(i + 1).padStart(2, "0"), url: fx(v.src), img: fx(v.poster) }))
 
+const shot = (id: string, key: "cover" | "imageWide" | "imageTall" = "cover") => fx(projects.find((p) => p.id === id)!.data[key]!)
 const powers = [
-    { name: "Branding", text: "Positionnement, ton et personnalité : les fondations sur lesquelles toute votre marque se construit.", stats: "92, 70, 96, 88, 64" },
-    { name: "Identité visuelle", text: "Logo, couleurs, typographies et charte graphique : un système cohérent qui tient sur tous vos supports.", stats: "84, 90, 72, 80, 86" },
-    { name: "Direction artistique", text: "Un univers visuel fort pour vos campagnes, vos réseaux sociaux et vos contenus.", stats: "98, 62, 90, 76, 58" },
-    { name: "Design d’app", text: "Des interfaces belles et simples à utiliser, fidèles à l’identité de votre marque.", stats: "74, 82, 66, 94, 92" },
-    { name: "Motion design", text: "Logos animés, intros et vidéos de marque : votre identité prend vie en mouvement.", stats: "86, 78, 74, 94, 90" },
+    { name: "Branding", text: "Positionnement, ton et personnalité : les fondations sur lesquelles toute votre marque se construit.", project: "Kōru", proof: "Toute une marque construite de zéro.", link: "/work/koru", linkLabel: "Voir le projet", image: shot("koru") },
+    { name: "Identité visuelle", text: "Logo, couleurs, typographies et charte graphique : un système cohérent qui tient sur tous vos supports.", project: "Crousty Café", proof: "Une mascotte et un logo, du gobelet au sac.", link: "/work/crousty-cafe", linkLabel: "Voir le projet", image: shot("crousty-cafe") },
+    { name: "Direction artistique", text: "Un univers visuel fort pour vos campagnes, vos réseaux sociaux et vos contenus.", project: "Aube Radieuse", proof: "L’univers visuel d’un magazine.", link: "/work/aube-radieuse", linkLabel: "Voir le projet", image: shot("aube-radieuse") },
+    { name: "Design d’app", text: "Des interfaces belles et simples à utiliser, fidèles à l’identité de votre marque.", project: "Kōru, l’application", proof: "Un écran de respiration, calme et lisible.", link: "/work/koru", linkLabel: "Voir le projet", image: shot("koru", "imageTall"), fit: "50% 45%" },
+    { name: "Motion design", text: "Logos animés, intros et vidéos de marque : votre identité prend vie en mouvement.", project: "Solène", proof: "Un logo de café qui prend vie.", link: "/#motion", linkLabel: "Voir les vidéos", image: videos.find((v) => v.wide)!.img, video: videos.find((v) => v.wide)!.url },
 ]
 ---
 <Site
@@ -69,8 +70,6 @@ const powers = [
         label="Super-pouvoirs"
         count="05 pouvoirs"
         activeLabel="Actif"
-        liveLabel="En direct"
-        axes="Clarté, Vitesse, Systèmes, Finition, Polyvalence"
         powers={powers}
     />
 

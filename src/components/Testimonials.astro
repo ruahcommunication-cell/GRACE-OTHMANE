@@ -1,5 +1,5 @@
 ---
-// Section « Ils m'ont fait confiance » de la page d'accueil : les avis clients en bulles de message, qui défilent de gauche à droite.
+// Section « Ils m'ont fait confiance » de la page d'accueil : les avis clients en bulles de message, qui défilent de gauche à droite et que l’on peut aussi faire glisser soi-même.
 // Les avis viennent de src/content/testimonials ; seuls ceux qui ont "home": true s'affichent ici.
 import { getCollection } from "astro:content"
 
@@ -28,7 +28,7 @@ const count = String(reviews.length).padStart(2, "0")
                 <a class="admin-add t-mono" href="/admin/#/collections/testimonials/new" hidden>+ Ajouter un avis</a>
             </div>
         </div>
-        <div class="marquee">
+        <div class="marquee" data-acar tabindex="0" role="group" aria-label="Défilement des avis">
             <div class="track">
                 {COPIES.map((copy) => reviews.map((r, i) => {
                     const num = String(i + 1).padStart(2, "0")
@@ -64,6 +64,12 @@ const count = String(reviews.length).padStart(2, "0")
                 }))}
             </div>
         </div>
+        <div class="a-controls">
+            <button type="button" data-aprev aria-label="Avis précédent">←</button>
+            <button type="button" data-atoggle aria-label="Mettre le défilement en pause"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>
+            <button type="button" data-anext aria-label="Avis suivant">→</button>
+            <p class="t-mono c-low">Glissez pour faire défiler</p>
+        </div>
     </section>
 )}
 
@@ -75,6 +81,57 @@ const count = String(reviews.length).padStart(2, "0")
             document.querySelectorAll("#avis .admin-add, #avis .admin-edit").forEach((el) => el.removeAttribute("hidden"))
         }
     } catch (e) {}
+
+    // Défilement automatique de gauche à droite, que l'on peut reprendre à la main : glisser, flèches, pause
+    function initAvis() {
+        const sc = document.querySelector<HTMLElement>("[data-acar]")
+        if (!sc || sc.dataset.init) return
+        sc.dataset.init = "1"
+        const root = sc.closest<HTMLElement>(".trust")!
+        const track = sc.querySelector<HTMLElement>(".track")!
+        const btn = root.querySelector<HTMLButtonElement>("[data-atoggle]")!
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+        const unit = () => track.scrollWidth / 4 // la série est répétée 4 fois
+        let stopped = false, hover = false, drag = false, resumeAt = 0, pos = 0, last = 0, x0 = 0, s0 = 0
+        const setStopped = (v: boolean) => { stopped = v; root.classList.toggle("stopped", v); btn.setAttribute("aria-label", v ? "Relancer le défilement" : "Mettre le défilement en pause") }
+        setStopped(reduce)
+        // On reste toujours dans la deuxième série : il y a de la marge des deux côtés
+        const shift = () => { const u = unit(); let d = 0; if (sc.scrollLeft < u * 0.5) d = u; else if (sc.scrollLeft >= u * 1.5) d = -u; if (d) { sc.scrollLeft += d; s0 += d } }
+        const tick = (t: number) => {
+            if (!sc.isConnected) return
+            const dt = last ? Math.min(64, t - last) : 16
+            last = t
+            if (!stopped && !hover && !drag && t > resumeAt) {
+                if (Math.abs(sc.scrollLeft - pos) > 2) pos = sc.scrollLeft
+                pos -= dt * 0.03
+                if (pos < unit() * 0.5) pos += unit()
+                sc.scrollLeft = pos
+            } else pos = sc.scrollLeft
+            requestAnimationFrame(tick)
+        }
+        const wait = (ms: number) => { resumeAt = performance.now() + ms }
+        let idle = 0
+        sc.addEventListener("scroll", () => { window.clearTimeout(idle); idle = window.setTimeout(shift, 160) }, { passive: true })
+        sc.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hover = true })
+        sc.addEventListener("pointerleave", () => { hover = false })
+        sc.addEventListener("touchstart", () => wait(5000), { passive: true })
+        sc.addEventListener("wheel", () => wait(3000), { passive: true })
+        sc.addEventListener("pointerdown", (e) => {
+            if (e.pointerType !== "mouse" || e.button || (e.target as HTMLElement).closest("a,button")) return
+            drag = true; x0 = e.clientX; s0 = sc.scrollLeft; sc.setPointerCapture(e.pointerId); sc.classList.add("dragging")
+        })
+        sc.addEventListener("pointermove", (e) => { if (drag) { sc.scrollLeft = s0 - (e.clientX - x0); shift() } })
+        const end = () => { if (!drag) return; drag = false; sc.classList.remove("dragging"); wait(2500) }
+        sc.addEventListener("pointerup", end)
+        sc.addEventListener("pointercancel", end)
+        const go = (d: number) => { wait(3500); shift(); const it = track.querySelector<HTMLElement>(".item")!; sc.scrollBy({ left: d * (it.offsetWidth + parseFloat(getComputedStyle(it).marginRight)), behavior: reduce ? "auto" : "smooth" }) }
+        root.querySelector("[data-aprev]")!.addEventListener("click", () => go(-1))
+        root.querySelector("[data-anext]")!.addEventListener("click", () => go(1))
+        btn.addEventListener("click", () => setStopped(!stopped))
+        sc.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(e.key === "ArrowRight" ? 1 : -1) } })
+        requestAnimationFrame((t) => { sc.scrollLeft = pos = unit(); tick(t) })
+    }
+    document.addEventListener("astro:page-load", initAvis)
 </script>
 
 <style>
@@ -87,10 +144,17 @@ const count = String(reviews.length).padStart(2, "0")
     .rule { position: relative; height: 1px; background: var(--line); }
     .rule::before { content: ""; position: absolute; left: 0; top: -1px; width: 120px; height: 3px; background: var(--accent); }
 
-    .marquee { width: 100%; padding: 12px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-    .track { display: flex; align-items: stretch; width: max-content; animation: avis 45s linear infinite; }
-    .marquee:hover .track, .marquee:focus-within .track { animation-play-state: paused; }
-    @keyframes avis { from { transform: translateX(-25%); } to { transform: translateX(0); } }
+    .marquee { width: 100%; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; padding: 12px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .track { display: flex; align-items: stretch; width: max-content; }
+    .marquee::-webkit-scrollbar { display: none; }
+    .marquee.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+    .marquee:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .a-controls { box-sizing: border-box; width: 100%; max-width: 1344px; padding: 0 72px; display: flex; align-items: center; gap: 10px; }
+    .a-controls button { width: 44px; height: 44px; padding: 0; background: none; border: 1px solid var(--line-strong); color: var(--high); cursor: pointer; transition: border-color .3s var(--ease), color .3s var(--ease); }
+    .a-controls button:hover { border-color: var(--accent); color: var(--accent); }
+    .a-controls p { margin-left: 8px; }
+    .i-play, .stopped .i-pause { display: none; }
+    .stopped .i-play { display: inline; }
     .item { width: min(420px, 82vw); flex: none; margin: 0 24px 0 0; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
     .bubble { flex: 1; position: relative; margin: 0; box-sizing: border-box; padding: 28px; background: var(--bubble); border-radius: 28px 28px 28px 6px; display: flex; flex-direction: column; gap: 16px; transition: transform .5s var(--ease); }
     .item:hover .bubble { transform: translateY(-6px); }
@@ -111,20 +175,15 @@ const count = String(reviews.length).padStart(2, "0")
 
     @media (max-width: 1199.98px) {
         .trust { padding: 96px 0; }
-        .content { padding: 0 48px; }
+        .content, .a-controls { padding: 0 48px; }
         .title-row { flex-direction: column; align-items: flex-start; gap: 16px; }
     }
     @media (max-width: 809.98px) {
         .trust { padding: 72px 0; }
-        .content { padding: 0 20px; }
+        .content, .a-controls { padding: 0 20px; }
         .intro { width: 100%; }
         .item { margin-right: 16px; }
         .bubble { padding: 24px; }
         .num { font-size: 52px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .marquee { overflow-x: auto; }
-        .track { animation: none; }
-        .item[aria-hidden="true"] { display: none; }
     }
 </style>
