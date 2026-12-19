@@ -1,9 +1,9 @@
 // Composant Framer « Services (Powers HUD) » : 5 pouvoirs qui défilent tout seuls toutes les 3,6 s,
 // survol = on fige le pouvoir (variantes « Hold »), clic/tap = on le sélectionne.
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 
 // Chaque pouvoir est illustré par un vrai projet : image (ou vidéo muette), nom, phrase et lien
-export interface Power { name: string; text: string; project: string; proof: string; link: string; linkLabel: string; image: string; video?: string; fit?: string }
+export interface Power { name: string; text: string; project: string; proof: string; link: string; linkLabel: string; image: string; video?: string; tint: string }
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_"
 
@@ -58,12 +58,13 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
     useEffect(() => {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         rootRef.current?.querySelectorAll<HTMLVideoElement>(".pw-shot video").forEach((v) => {
-            if (seen && !reduced && Number(v.dataset.i) === active) { v.muted = true; v.currentTime = 24 /* le logo se dessine */; v.play().catch(() => {}) }
+            if (seen && !reduced && Number(v.dataset.i) === active) { v.muted = true; v.currentTime = 3 /* le flacon apparaît */; v.play().catch(() => {}) }
             else v.pause()
         })
     }, [active, seen])
 
     const p = powers[active]
+    const code = (i: number) => `SP-${String(i + 1).padStart(2, "0")}`
     return (
         <section ref={rootRef} className="pw" data-name="Powers HUD">
             <h2 className="sr-only">{label}</h2>
@@ -87,7 +88,7 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
                                 onClick={() => { setActive(i); setHold(true) }}
                                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(i) } }}
                             >
-                                <img className="pw-thumb" src={pw.image} alt="" loading="lazy" width="60" height="42" style={pw.fit ? { objectPosition: pw.fit } : undefined} />
+                                <p className="t-mono pw-code">{code(i)}</p>
                                 <div className="pw-name">
                                     <p className="t-power pw-spacer" aria-hidden="true">{pw.name}</p>
                                     <p className="t-power pw-text">{pw.name}</p>
@@ -100,16 +101,22 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
                 <div className="pw-gap" />
                 <div className="pw-panel">
                     <div className="pw-bar">
-                        <p className="t-mono" style={{ color: "var(--signal)" }}>En preuve</p>
+                        <p className="t-mono" style={{ color: "var(--signal)" }}>En preuve / {code(active)}</p>
                         <p className="t-mono c-mid">{p.project}</p>
                     </div>
-                    <a className="pw-shots" href={p.link} aria-label={`${p.linkLabel} : ${p.project}`}>
-                        {powers.map((pw, i) => (
-                            <span key={i} className={`pw-shot${i === active ? " on" : ""}${pw.video ? " whole" : ""}`} aria-hidden="true">
-                                <img src={pw.image} alt="" loading="lazy" style={pw.fit ? { objectPosition: pw.fit } : undefined} />
-                                {pw.video && <video data-i={i} src={pw.video} poster={pw.image} muted loop playsInline preload="none" />}
+                    <a className="pw-shots" href={p.link} aria-label={`${p.linkLabel} : ${p.project}`} style={{ "--tint": p.tint } as CSSProperties}>
+                        <span className="pw-phone" aria-hidden="true">
+                            <span className="pw-screen">
+                                {powers.map((pw, i) => (
+                                    <span key={i} className={`pw-shot${i === active ? " on" : ""}`}>
+                                        <img src={pw.image} alt="" loading="lazy" />
+                                        {pw.video && <video data-i={i} src={pw.video} poster={pw.image} muted loop playsInline preload="none" />}
+                                    </span>
+                                ))}
+                                <i className="pw-island" />
+                                <i className="pw-home" />
                             </span>
-                        ))}
+                        </span>
                     </a>
                     <div className="pw-info">
                         <Scramble text={p.name} className="t-panel-title" />
