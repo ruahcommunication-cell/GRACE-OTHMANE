@@ -74,7 +74,7 @@
   }
   function spot(x, y, r, col) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+    g.addColorStop(0, col); g.addColorStop(1, col.replace(/,[^,]*\)$/, ",0)")); // même teinte, pour ne pas griser sur fond clair
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
@@ -96,20 +96,25 @@
     ctx.clearRect(0, 0, S, S);
     // Halo irisé libre (formes rondes qui s'estompent, aucun carré)
     ctx.globalCompositeOperation = "lighter";
-    const gl = 1.15 + lvl * 0.7;
+    const gl = 0.55 + lvl * 0.35;
     spot(C + Math.cos(tt * 0.6) * R * 0.45, C + Math.sin(tt * 0.7) * R * 0.4, R * (1.35 + lvl * 0.35), "rgba(47,123,255," + (0.26 * gl) + ")");
     spot(C + Math.cos(tt * 0.5 + 2) * R * 0.5, C + Math.sin(tt * 0.9 + 1) * R * 0.45, R * (1.3 + lvl * 0.35), "rgba(255,61,160," + (0.24 * gl) + ")");
     spot(C + Math.cos(tt * 0.8 + 4) * R * 0.5, C + Math.sin(tt * 0.6 + 3) * R * 0.5, R * (1.2 + lvl * 0.35), "rgba(139,92,246," + (0.2 * gl) + ")");
     spot(C + Math.cos(tt * 0.4 + 1) * R * 0.45, C + Math.sin(tt * 0.5 + 2) * R * 0.5, R * (1.15 + lvl * 0.35), "rgba(255,122,40," + (0.18 * gl) + ")");
+    // Le halo s'éteint en rond bien avant le bord du canevas : jamais de carré visible
+    ctx.globalCompositeOperation = "destination-in";
+    const fade = ctx.createRadialGradient(C, C, R * 0.9, C, C, S * 0.47);
+    fade.addColorStop(0, "rgba(0,0,0,1)"); fade.addColorStop(0.5, "rgba(0,0,0,.3)"); fade.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, S, S);
     ctx.globalCompositeOperation = "source-over";
     ctx.save();
     blobPath(tt, amp);
     ctx.fillStyle = "#15112b"; ctx.fill();
     ctx.clip();
     ctx.globalCompositeOperation = "lighter";
-    spot(C + Math.cos(tt * 0.7) * R * 0.35, C - R * 0.25 + Math.sin(tt * 0.9) * R * 0.2, R * 0.95, "rgba(47,123,255,1)");
-    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.45, C - R * 0.45 + Math.sin(tt * 0.6) * R * 0.15, R * 0.8, "rgba(255,61,160,.95)");
-    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.3, C - R * 0.1 + Math.sin(tt * 0.7 + 1) * R * 0.25, R * 0.6, "rgba(139,92,246,.7)");
+    spot(C + Math.cos(tt * 0.7) * R * 0.35, C - R * 0.25 + Math.sin(tt * 0.9) * R * 0.2, R * 0.95, "rgba(47,123,255,.8)");
+    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.45, C - R * 0.45 + Math.sin(tt * 0.6) * R * 0.15, R * 0.8, "rgba(255,61,160,.7)");
+    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.3, C - R * 0.1 + Math.sin(tt * 0.7 + 1) * R * 0.25, R * 0.6, "rgba(139,92,246,.4)");
     spot(C + Math.cos(tt * 0.4 + 1) * R * 0.5, C - R * 0.6, R * 0.55, "rgba(255,122,40,.55)");
     ctx.globalCompositeOperation = "source-over";
     const shade = ctx.createLinearGradient(0, C - R * 0.2, 0, C + R * 1.1);
