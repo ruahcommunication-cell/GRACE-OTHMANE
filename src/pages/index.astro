@@ -13,7 +13,8 @@ import { getProjects } from "../lib/projects"
 import { fx } from "../lib/asset"
 
 const projects = await getProjects()
-const items = projects.map((p) => ({
+// Kōru garde sa page et sa place dans « Travaux », mais ne passe pas dans le tunnel
+const items = projects.filter((p) => p.id !== "koru").map((p) => ({
     title: p.data.title,
     discipline: p.data.discipline,
     client: p.data.client,
@@ -33,7 +34,7 @@ const videos = [
 ].map((v, i) => ({ ...v, n: String(i + 1).padStart(2, "0"), url: fx(v.src), img: fx(v.poster) }))
 
 const powers = [
-    { name: "Branding", text: "Positionnement, ton et personnalité : les fondations sur lesquelles toute votre marque se construit.", project: "Onde", proof: "Le « o » devient une onde dans l’eau.", link: "/#motion", linkLabel: "Voir la marque en vidéo", image: "/assets/powers/onde.webp", tint: "#A9D12A" },
+    { name: "Branding", text: "Positionnement, ton et personnalité : les fondations sur lesquelles toute votre marque se construit.", project: "Onde", proof: "Le « o » devient une onde dans l’eau.", link: "/work/onde", linkLabel: "Voir le projet", image: "/assets/powers/onde.webp", tint: "#A9D12A" },
     { name: "Identité visuelle", text: "Logo, couleurs, typographies et charte graphique : un système cohérent qui tient sur tous vos supports.", project: "Crousty Café", proof: "Une mascotte et un logo, du gobelet au sac.", link: "/work/crousty-cafe", linkLabel: "Voir le projet", image: "/assets/powers/crousty.webp", tint: "#C0281C" },
     { name: "Direction artistique", text: "Un univers visuel fort pour vos campagnes, vos réseaux sociaux et vos contenus.", project: "Aube Radieuse", proof: "L’univers visuel d’un magazine.", link: "/work/aube-radieuse", linkLabel: "Voir le projet", image: "/assets/powers/aube.webp", tint: "#12917F" },
     { name: "Design d’app", text: "Des interfaces belles et simples à utiliser, fidèles à l’identité de votre marque.", project: "Kōru, l’application", proof: "Un écran de respiration, calme et lisible.", link: "/work/koru", linkLabel: "Voir le projet", image: "/assets/powers/koru-app.webp", tint: "#8FB39A" },
@@ -56,7 +57,7 @@ const powers = [
                     <h2 class="sr-only">Dossiers projets</h2>
                     <p class="t-mono accent">//</p>
                     <p class="t-mono">Dossiers projets</p>
-                    <p class="t-mono c-low">{String(items.length).padStart(2, "0")} dossiers</p>
+                    <p class="t-mono c-low">{String(projects.length).padStart(2, "0")} dossiers</p>
                 </div>
             </div>
         </div>
