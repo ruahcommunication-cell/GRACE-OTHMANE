@@ -2,6 +2,10 @@
 // Composant Framer « Hero (Suit Up) » + override withSuitUpHero
 import SuitUpFX from "../fx/SuitUpFX"
 import { fx } from "../lib/asset"
+import { getProjects } from "../lib/projects"
+
+const total = (await getProjects()).length
+const thumbs = ["kimia", "crousty", "aube"].map((n) => `/assets/hero/${n}.webp`)
 
 const p = {
     heading: "GRACE OTHMANE — Graphiste designer à Paris. J’aide les marques à marquer les esprits.",
@@ -40,8 +44,15 @@ const p = {
                     <div class="lead">
                         <p class="slogan">{p.slogan}</p>
                         <div class="ctas">
-                            <a class="cta solid" href="/work">Voir mes projets</a>
-                            <a class="cta" href="/contact">Me contacter</a>
+                            <a class="cta peek" href="/work">
+                                <span class="thumbs" aria-hidden="true">{thumbs.map((src) => <img src={src} alt="" width="62" height="48" />)}</span>
+                                <span class="txt">Voir mes projets<small>{total} dossiers</small></span>
+                                <svg class="arr" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg>
+                            </a>
+                            <a class="cta mail" href="/contact">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7" /></svg>
+                                Me contacter
+                            </a>
                         </div>
                     </div>
                     <p class="t-small intro">{p.intro}</p>
@@ -90,10 +101,24 @@ const p = {
     .lead { display: flex; flex-direction: column; gap: 20px; }
     .slogan { margin: 0; font-family: var(--f-body); font-size: 26px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; color: var(--high); }
     .ctas { display: flex; gap: 12px; }
-    .cta { box-sizing: border-box; min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font-family: var(--f-body); font-size: 16px; font-weight: 500; color: var(--high); background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--outline); pointer-events: auto; transition: transform .4s var(--ease), border-color .3s var(--ease), filter .3s var(--ease); }
-    .cta:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .cta.solid { background: var(--accent); border-color: var(--accent); color: #07080A; }
-    .cta.solid:hover { filter: brightness(1.1); }
+    .cta { box-sizing: border-box; height: 72px; display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--f-body); font-size: 18px; font-weight: 500; line-height: 1.1; color: var(--high); border-radius: 18px; pointer-events: auto; }
+    /* Bouton « Aperçu des projets » : toujours sombre, dans les deux thèmes */
+    .peek { gap: 18px; padding: 0 24px 0 12px; color: #fff; background: #14161A; border: 1px solid var(--accent); transition: transform .4s var(--ease), background .3s var(--ease); }
+    .thumbs { display: flex; }
+    .thumbs img { box-sizing: border-box; display: block; width: 62px; height: 48px; object-fit: cover; border-radius: 9px; border: 2px solid #14161A; transition: transform .45s var(--ease); }
+    .thumbs img + img { margin-left: -26px; }
+    .txt small { display: block; margin-top: 6px; font-family: var(--f-mono); font-size: 12px; font-weight: 400; color: #FF8A5C; }
+    .arr { flex: none; color: #FF5A1F; transition: transform .4s var(--ease); }
+    .mail { gap: 12px; padding: 0 14px; transition: color .3s var(--ease); }
+    .mail svg { flex: none; }
+    @media (hover: hover) {
+        .peek:hover { transform: translateY(-2px); background: #1C1F25; }
+        .peek:hover .thumbs img:first-child { transform: translateX(-3px) rotate(-5deg); }
+        .peek:hover .thumbs img:nth-child(2) { transform: translateY(-4px); }
+        .peek:hover .thumbs img:last-child { transform: translateX(3px) rotate(5deg); }
+        .peek:hover .arr { transform: translate(3px, -3px); }
+        .mail:hover { color: var(--accent); }
+    }
     .cta:focus-visible { outline: 2px solid var(--high); outline-offset: 3px; }
     /* Marge à droite : la bulle de l'assistant ne recouvre pas le texte */
     .intro { width: 310px; margin-right: 170px; opacity: 0.85; }
@@ -126,8 +151,21 @@ const p = {
         .bottom { padding: 0 16px 76px; }
         .lead { width: 100%; gap: 18px; }
         .slogan { font-size: 22px; }
-        .ctas { gap: 10px; }
-        .cta { flex: 1; padding: 0 10px; }
+        .ctas { gap: 6px; justify-content: space-between; }
+        .cta { height: 60px; font-size: 16px; }
+        .cta, .thumbs, .thumbs img { flex-shrink: 0; }
+        .peek { gap: 10px; padding: 0 13px 0 8px; border-radius: 16px; }
+        .thumbs img { width: 37px; height: 40px; border-radius: 8px; }
+        .thumbs img + img { margin-left: -23px; }
+        .txt small { margin-top: 4px; font-size: 11px; }
+        .arr, .mail svg { display: none; }
+        .mail { padding: 0 8px; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
+        @media (max-width: 385px) {
+            .cta { font-size: 15px; }
+            .peek { gap: 8px; padding-right: 10px; }
+            .thumbs img:nth-child(2) { display: none; }
+            .mail { padding: 0 4px; }
+        }
         /* Sur téléphone, le nom descend au niveau du cou pour laisser le visage dégagé */
         .col { justify-content: flex-end; padding-top: 0; padding-bottom: 258px; }
         .nm { font-size: min(25vw, 11.5svh); }
