@@ -5,6 +5,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 // Chaque pouvoir est illustré par un vrai projet : image (ou vidéo muette), nom, phrase et lien
 export interface Power { name: string; text: string; project: string; proof: string; link: string; linkLabel: string; image: string; video?: string; tint: string }
 
+// L'intro démarre quand les services défilent : c'est le passage le plus animé
+const VIDEO_START = 9
+
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_"
 
 function Scramble({ text, className }: { text: string; className?: string }) {
@@ -58,7 +61,7 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
     useEffect(() => {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         rootRef.current?.querySelectorAll<HTMLVideoElement>(".pw-shot video").forEach((v) => {
-            if (seen && !reduced && Number(v.dataset.i) === active) { v.muted = true; v.currentTime = 3 /* le flacon apparaît */; v.play().catch(() => {}) }
+            if (seen && !reduced && Number(v.dataset.i) === active) { v.muted = true; v.currentTime = VIDEO_START; v.play().catch(() => {}) }
             else v.pause()
         })
     }, [active, seen])
@@ -110,7 +113,7 @@ export default function Powers({ label, count, activeLabel, powers }: { label: s
                                 {powers.map((pw, i) => (
                                     <span key={i} className={`pw-shot${i === active ? " on" : ""}`}>
                                         <img src={pw.image} alt="" loading="lazy" />
-                                        {pw.video && <video data-i={i} src={pw.video} poster={pw.image} muted loop playsInline preload="none" />}
+                                        {pw.video && <video data-i={i} src={pw.video} poster={pw.image} muted playsInline preload="none" onEnded={(e) => { const v = e.currentTarget; v.currentTime = VIDEO_START; v.play().catch(() => {}) }} />}
                                     </span>
                                 ))}
                                 <i className="pw-island" />
