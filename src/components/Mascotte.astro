@@ -1,5 +1,5 @@
 ---
-// Assistant vocal ElevenLabs : une bulle ronde irisée (bleu, rose, orange) avec des yeux qui suivent la souris
+// Assistant vocal ElevenLabs : une bulle ronde noir améthyste (noir et violet fondus) avec des yeux qui suivent la souris
 ---
 <div id="ruah-mascotte" aria-live="polite" transition:persist="ruah-mascotte">
   <button id="ruah-m-btn" type="button" aria-label="Parler avec l'assistant de ruah studio">
@@ -15,10 +15,10 @@
 #ruah-m-btn{position:relative;width:150px;height:150px;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;box-shadow:none;overflow:visible;transform:scale(1);transition:transform .25s ease}
 #ruah-m-btn:hover{transform:scale(1.05)}
 #ruah-m-cv{width:150px;height:150px;display:block;position:relative;background:transparent}
-#ruah-m-ring{position:absolute;inset:34px;border-radius:50%;border:3px solid #ff5a1f;opacity:0;pointer-events:none}
+#ruah-m-ring{position:absolute;inset:34px;border-radius:50%;border:3px solid #a855f7;opacity:0;pointer-events:none}
 @keyframes ruahPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 #ruah-m-pill{display:flex;align-items:center;gap:8px;background:#111;color:#f5efe3;border:1px solid rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;font-size:13px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;order:-1}
-#ruah-m-dot{width:8px;height:8px;border-radius:50%;background:#ff5a1f}
+#ruah-m-dot{width:8px;height:8px;border-radius:50%;background:#a855f7}
 #ruah-mascotte.speaking #ruah-m-dot,#ruah-mascotte.listening #ruah-m-dot{animation:ruahBlink 1s infinite}
 @keyframes ruahBlink{50%{opacity:.25}}
 #ruah-m-close{position:absolute;right:4px;bottom:120px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:14px;line-height:22px;cursor:pointer;opacity:0;transition:opacity .2s}
@@ -97,10 +97,10 @@
     // Halo irisé libre (formes rondes qui s'estompent, aucun carré)
     ctx.globalCompositeOperation = "lighter";
     const gl = 0.55 + lvl * 0.35;
-    spot(C + Math.cos(tt * 0.6) * R * 0.45, C + Math.sin(tt * 0.7) * R * 0.4, R * (1.35 + lvl * 0.35), "rgba(47,123,255," + (0.26 * gl) + ")");
-    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.5, C + Math.sin(tt * 0.9 + 1) * R * 0.45, R * (1.3 + lvl * 0.35), "rgba(255,61,160," + (0.24 * gl) + ")");
-    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.5, C + Math.sin(tt * 0.6 + 3) * R * 0.5, R * (1.2 + lvl * 0.35), "rgba(139,92,246," + (0.2 * gl) + ")");
-    spot(C + Math.cos(tt * 0.4 + 1) * R * 0.45, C + Math.sin(tt * 0.5 + 2) * R * 0.5, R * (1.15 + lvl * 0.35), "rgba(255,122,40," + (0.18 * gl) + ")");
+    spot(C + Math.cos(tt * 0.6) * R * 0.45, C + Math.sin(tt * 0.7) * R * 0.4, R * (1.35 + lvl * 0.35), "rgba(109,40,217," + (0.28 * gl) + ")");
+    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.5, C + Math.sin(tt * 0.9 + 1) * R * 0.45, R * (1.3 + lvl * 0.35), "rgba(147,51,234," + (0.22 * gl) + ")");
+    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.5, C + Math.sin(tt * 0.6 + 3) * R * 0.5, R * (1.2 + lvl * 0.35), "rgba(46,16,101," + (0.3 * gl) + ")");
+    spot(C + Math.cos(tt * 0.4 + 1) * R * 0.45, C + Math.sin(tt * 0.5 + 2) * R * 0.5, R * (1.15 + lvl * 0.35), "rgba(168,85,247," + (0.14 * gl) + ")");
     // Le halo s'éteint en rond bien avant le bord du canevas : jamais de carré visible
     ctx.globalCompositeOperation = "destination-in";
     const fade = ctx.createRadialGradient(C, C, R * 0.9, C, C, S * 0.47);
@@ -109,24 +109,24 @@
     ctx.globalCompositeOperation = "source-over";
     ctx.save();
     blobPath(tt, amp);
-    ctx.fillStyle = "#15112b"; ctx.fill();
+    ctx.fillStyle = "#050407"; ctx.fill();
     ctx.clip();
     ctx.globalCompositeOperation = "lighter";
-    spot(C + Math.cos(tt * 0.7) * R * 0.35, C - R * 0.25 + Math.sin(tt * 0.9) * R * 0.2, R * 0.95, "rgba(47,123,255,.8)");
-    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.45, C - R * 0.45 + Math.sin(tt * 0.6) * R * 0.15, R * 0.8, "rgba(255,61,160,.7)");
-    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.3, C - R * 0.1 + Math.sin(tt * 0.7 + 1) * R * 0.25, R * 0.6, "rgba(139,92,246,.4)");
-    spot(C + Math.cos(tt * 0.4 + 1) * R * 0.5, C - R * 0.6, R * 0.55, "rgba(255,122,40,.55)");
+    spot(C + Math.cos(tt * 0.7) * R * 0.35, C - R * 0.25 + Math.sin(tt * 0.9) * R * 0.2, R * 0.95, "rgba(59,20,120,.75)");
+    spot(C + Math.cos(tt * 0.5 + 2) * R * 0.45, C - R * 0.45 + Math.sin(tt * 0.6) * R * 0.15, R * 0.8, "rgba(109,40,217,.55)");
+    spot(C + Math.cos(tt * 0.8 + 4) * R * 0.3, C - R * 0.1 + Math.sin(tt * 0.7 + 1) * R * 0.25, R * 0.6, "rgba(20,8,40,.5)");
+    spot(C + Math.cos(tt * 0.4 + 1) * R * 0.5, C - R * 0.6, R * 0.55, "rgba(150,120,230,.35)");
     ctx.globalCompositeOperation = "source-over";
     const shade = ctx.createLinearGradient(0, C - R * 0.2, 0, C + R * 1.1);
-    shade.addColorStop(0, "rgba(8,7,12,0)"); shade.addColorStop(1, "rgba(8,7,12,.35)");
+    shade.addColorStop(0, "rgba(8,7,12,0)"); shade.addColorStop(1, "rgba(5,4,7,.75)");
     ctx.fillStyle = shade; ctx.fillRect(0, 0, S, S);
     // Sans contour : la lumière monte doucement vers le bord, comme dans une bille de verre, et détache la bulle du fond
     const edge = ctx.createRadialGradient(C, C - R * 0.12, R * 0.5, C, C, R * 1.06);
-    edge.addColorStop(0, "rgba(120,110,255,0)"); edge.addColorStop(0.6, "rgba(112,100,255,.22)"); edge.addColorStop(1, "rgba(150,130,255,.85)");
+    edge.addColorStop(0, "rgba(124,72,230,0)"); edge.addColorStop(0.6, "rgba(124,72,230,.18)"); edge.addColorStop(1, "rgba(124,72,230,.75)");
     ctx.fillStyle = edge; ctx.fillRect(0, 0, S, S);
     ctx.globalCompositeOperation = "lighter";
-    spot(C - R * 0.75, C + R * 0.75, R * 0.8, "rgba(255,61,160,.5)");
-    spot(C + R * 0.8, C + R * 0.65, R * 0.8, "rgba(47,123,255,.55)");
+    spot(C - R * 0.75, C + R * 0.75, R * 0.8, "rgba(126,34,206,.4)");
+    spot(C + R * 0.8, C + R * 0.65, R * 0.8, "rgba(60,20,120,.45)");
     ctx.globalCompositeOperation = "source-over";
     ctx.restore();
     // Petit reflet
