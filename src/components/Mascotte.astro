@@ -204,10 +204,19 @@
       });
       if (my !== token) { try { await c.endSession(); } catch (e) {} return; }
       conv = c;
+      tellPage();
     } catch (e) {
       if (my === token) stopUI(e && e.name === "NotAllowedError" ? "Autorisez le micro pour me parler" : "Oups, réessayez dans un instant");
     }
   }
+  // Dit à l'assistant sur quelle page se trouve le visiteur, pour qu'il puisse en parler sans qu'on la nomme
+  function tellPage() {
+    if (!conv) return;
+    const h = document.querySelector("main h1, h1");
+    const titre = (h ? h.textContent : document.title).replace(/\s+/g, " ").trim().slice(0, 120);
+    try { conv.sendContextualUpdate("Le visiteur est maintenant sur la page " + norm(location.pathname) + (titre ? " (« " + titre + " »)" : "") + "."); } catch (e) {}
+  }
+  document.addEventListener("astro:page-load", () => tellPage());
   function stopUI(label) { conv = null; mode = "idle"; setState("idle", label || "Une question ? Parlez-moi"); root.classList.toggle("ruah-note", !!label); }
   async function stop() { token++; const c = conv; stopUI(); try { await c?.endSession(); } catch (e) {} }
 
