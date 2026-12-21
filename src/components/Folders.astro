@@ -21,7 +21,7 @@ const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().
                         <p class="price" data-price aria-live="polite">{l.excl}</p>
                     </div>
                     <div class="acts">
-                        <button type="button" class="btn ghost" tabindex={n >= logos.length ? -1 : undefined} data-open aria-expanded="false" aria-label={`Ouvrir le dossier ${l.name}`}>Ouvrir</button>
+                        <a class="btn ghost" draggable="false" href={`/logos/${l.id}`} tabindex={n >= logos.length ? -1 : undefined} data-open aria-label={`Ouvrir le dossier ${l.name}`}>Ouvrir</a>
                         {live
                             ? <button type="button" class="btn" tabindex={n >= logos.length ? -1 : undefined} data-buy data-logo={l.id} data-licence="exclusif" data-label={`Logo ${l.name} — exclusif`} aria-label={`Acheter le logo ${l.name}`}>Acheter</button>
                             : <a class="btn" tabindex={n >= logos.length ? -1 : undefined} data-buy href={`mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${l.name}`)}`}>Choisir</a>}
@@ -49,24 +49,32 @@ const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().
                 if (buy) { buy.dataset.licence = lic; buy.dataset.label = `Logo ${f.dataset.folder} — ${lic.replace("-", " ")}` }
             })
         }))
+        // Ouvre un seul dossier à la fois (null : tout refermer)
+        const show = (f: HTMLElement | null) => all.forEach((o) => {
+            const on = o === f
+            o.classList.toggle("open", on)
+            const b = o.querySelector<HTMLElement>("[data-open]")!
+            b.textContent = on ? "Voir le détail" : "Ouvrir"
+            b.setAttribute("aria-label", on ? `Voir le détail du logo ${o.dataset.folder}` : `Ouvrir le dossier ${o.dataset.folder}`)
+        })
+        // Clic à côté ou touche Échap : le dossier se referme
+        wrap.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest("[data-folder], [data-lic], dialog")) show(null) })
+        wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") show(null) })
         all.forEach((f) => {
+            // 1er clic : le dossier s'ouvre. 2e clic (feuilles, logo ou bouton) : la page détaillée du logo.
             f.addEventListener("click", (e) => {
-                if ((e.target as HTMLElement).closest("a, [data-buy]")) return
-                const open = !f.classList.contains("open")
+                const t = e.target as HTMLElement
+                const link = f.querySelector<HTMLAnchorElement>("[data-open]")!
+                if (t.closest("[data-buy], h2 a") || e.metaKey || e.ctrlKey || e.shiftKey) return
+                if (f.classList.contains("open")) { if (!t.closest("a")) link.click(); return }
+                e.preventDefault()
                 // Accueil : un dossier à moitié hors de l'écran est ramené au centre quand on l'ouvre
                 const sc = f.closest<HTMLElement>("[data-lscroller]")
-                if (open && sc) {
+                if (sc) {
                     const r = f.getBoundingClientRect(), s = sc.getBoundingClientRect()
                     if (r.left < s.left + 24 || r.right > s.right - 24) sc.scrollBy({ left: r.left + r.width / 2 - s.left - s.width / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
                 }
-                all.forEach((o) => {
-                    const on = o === f && open
-                    o.classList.toggle("open", on)
-                    const b = o.querySelector<HTMLElement>("[data-open]")!
-                    b.textContent = on ? "Refermer" : "Ouvrir"
-                    b.setAttribute("aria-expanded", String(on))
-                    b.setAttribute("aria-label", `${on ? "Refermer" : "Ouvrir"} le dossier ${o.dataset.folder}`)
-                })
+                show(f)
             })
             f.addEventListener("pointermove", (e) => {
                 const r = f.getBoundingClientRect()
