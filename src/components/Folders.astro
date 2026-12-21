@@ -1,32 +1,30 @@
 ---
 // Boutique : chaque logo est rangé dans un dossier qui s'ouvre au clic et laisse sortir ses mises en situation.
 import { logos } from "../data/logos"
-const { live = false } = Astro.props as { live?: boolean }
+// strip = true : bande qui défile sur l'accueil (liste en double pour boucler) ; sinon grille de la page Boutique
+const { live = false, strip = false } = Astro.props as { live?: boolean; strip?: boolean }
+const list = strip ? [...logos, ...logos] : logos
 const teintes: Record<string, string> = { orbe: "#7c93ff", "fil-dor": "#e5bd62", braise: "#f2743c", aurore: "#ecb48c", terra: "#b9b4a6", lueur: "#e29da6" }
 // Feuilles : versions légères (800 × 600) des mises en situation, dans /assets/logos/feuilles
 const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().map((m) => m.src.replace("/logos/", "/logos/feuilles/"))
 ---
-<div class="w" data-folders>
-    <div class="seg" role="group" aria-label="Type de licence">
-        <button type="button" data-lic="exclusif" aria-pressed="true">Exclusif</button>
-        <button type="button" data-lic="non-exclusif" aria-pressed="false">Non exclusif</button>
-    </div>
-    <div class="folders">
-        {logos.map((l) => (
-            <article class="folder" style={`--f:${teintes[l.id] ?? "#c9c4b8"}`} data-folder={l.name} data-exclusif={l.excl} data-non-exclusif={l.nonExcl}>
+<div class:list={["w", { strip }]}>
+    <div class="folders" data-strip={strip ? "" : undefined}>
+        {list.map((l, n) => (
+            <article class="folder" aria-hidden={n >= logos.length ? "true" : undefined} style={`--f:${teintes[l.id] ?? "#c9c4b8"}`} data-folder={l.name} data-exclusif={l.excl} data-non-exclusif={l.nonExcl}>
                 <div class="back"></div>
                 {feuilles(l).map((src, i) => <div class={`sheet s${i}`}><img src={src} alt="" loading="lazy" decoding="async" width="800" height="600" /></div>)}
                 <div class="front">
                     <div class="label" style={`background:${l.bg};color:${l.color}`}><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div>
                     <div class="row">
-                        <div><h2><a href={`/logos/${l.id}`} aria-label={`Voir le logo ${l.name} en détail`}>{l.name}</a></h2><p>{l.metier}</p></div>
+                        <div><h2><a href={`/logos/${l.id}`} tabindex={n >= logos.length ? -1 : undefined} aria-label={`Voir le logo ${l.name} en détail`}>{l.name}</a></h2><p>{l.metier}</p></div>
                         <p class="price" data-price aria-live="polite">{l.excl}</p>
                     </div>
                     <div class="acts">
-                        <button type="button" class="btn ghost" data-open aria-expanded="false" aria-label={`Ouvrir le dossier ${l.name}`}>Ouvrir</button>
+                        <button type="button" class="btn ghost" tabindex={n >= logos.length ? -1 : undefined} data-open aria-expanded="false" aria-label={`Ouvrir le dossier ${l.name}`}>Ouvrir</button>
                         {live
-                            ? <button type="button" class="btn" data-buy data-logo={l.id} data-licence="exclusif" data-label={`Logo ${l.name} — exclusif`} aria-label={`Acheter le logo ${l.name}`}>Acheter</button>
-                            : <a class="btn" data-buy href={`mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${l.name}`)}`}>Choisir</a>}
+                            ? <button type="button" class="btn" tabindex={n >= logos.length ? -1 : undefined} data-buy data-logo={l.id} data-licence="exclusif" data-label={`Logo ${l.name} — exclusif`} aria-label={`Acheter le logo ${l.name}`}>Acheter</button>
+                            : <a class="btn" tabindex={n >= logos.length ? -1 : undefined} data-buy href={`mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${l.name}`)}`}>Choisir</a>}
                     </div>
                 </div>
             </article>
@@ -55,6 +53,12 @@ const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().
             f.addEventListener("click", (e) => {
                 if ((e.target as HTMLElement).closest("a, [data-buy]")) return
                 const open = !f.classList.contains("open")
+                // Accueil : un dossier à moitié hors de l'écran est ramené au centre quand on l'ouvre
+                const sc = f.closest<HTMLElement>("[data-lscroller]")
+                if (open && sc) {
+                    const r = f.getBoundingClientRect(), s = sc.getBoundingClientRect()
+                    if (r.left < s.left + 24 || r.right > s.right - 24) sc.scrollBy({ left: r.left + r.width / 2 - s.left - s.width / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+                }
                 all.forEach((o) => {
                     const on = o === f && open
                     o.classList.toggle("open", on)
@@ -77,10 +81,7 @@ const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().
 <style>
 .w{width:100%;max-width:1344px;margin:0 auto;padding:0 72px}
 
-.seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:8px;margin-top:20px}
-.seg button{border:0;background:none;border-radius:5px;min-height:44px;padding:0 18px;font-weight:600}
-.seg [aria-pressed=true]{background:var(--high);color:var(--bg)}
-.folders{--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:150px 32px;margin-top:150px}
+.folders{--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:150px 32px;margin-top:120px}
 .folder{position:relative;padding-top:46px;perspective:1100px;color:#15110d;cursor:pointer;display:flex;-webkit-tap-highlight-color:transparent}
 .folder.open{z-index:3}
 .back{position:absolute;inset:22px 0 0;background:color-mix(in srgb,var(--f) 74%,#000);border-radius:0 10px 10px 10px}
@@ -107,5 +108,10 @@ const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().
 
 @media(max-width:1199.98px){.w{padding:0 48px}.folders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:809.98px){.w{padding:0 20px}.folders{grid-template-columns:minmax(0,400px);justify-content:center}}
+/* Accueil : bande horizontale ; la marge du haut laisse la place aux feuilles */
+.w.strip{width:max-content;max-width:none;padding:0}
+.strip .folders{display:flex;gap:28px;margin:0;padding:215px 6vw 24px}
+.strip .folder{width:380px;flex:none}
+@media(max-width:809.98px){.strip .folder{width:min(82vw,380px)}}
 @media(prefers-reduced-motion:reduce){.folder,.folder *{animation:none!important;transition:none!important}}
 </style>

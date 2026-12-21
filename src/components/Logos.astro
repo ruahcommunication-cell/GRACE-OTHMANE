@@ -3,18 +3,15 @@
 import ArrowLink from "./ArrowLink.astro"
 import LogoPay from "./LogoPay.astro"
 import Folders from "./Folders.astro"
-import { logos } from "../data/logos"
 
-const mail = (name: string) => `mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${name}`)}`
 // Le paiement s'active dès que la clé publique Stripe est définie sur Netlify (PUBLIC_STRIPE_KEY).
 const stripeKey = import.meta.env.PUBLIC_STRIPE_KEY ?? ""
 const live = Boolean(stripeKey)
 // page = true : version « page Boutique » (dossiers qui s'ouvrent, titre principal, sans défilement)
 const { page = false } = Astro.props as { page?: boolean }
-const list = [...logos, ...logos]
 ---
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" />
-<section class:list={["logos", { page }]} id="logos">
+<section class:list={["logos", { page }]} id="logos" data-folders>
     <div class="content">
         <div class="header">
             <div class="mh">
@@ -28,48 +25,20 @@ const list = [...logos, ...logos]
             </div>
         </div>
 
+        <div class="seg" role="group" aria-label="Type de licence">
+            <button type="button" data-lic="exclusif" aria-pressed="true">Exclusif</button>
+            <button type="button" data-lic="non-exclusif" aria-pressed="false">Non exclusif</button>
+        </div>
     </div>
     {page ? <Folders live={live} /> : <div class="l-wrap" data-lcar="">
         <div class="l-scroller" data-lscroller="" tabindex="0" aria-label="Défilement des logos">
-        <div class="grid">
-            {list.map((l, i) => (
-                <article class="card" aria-hidden={i >= logos.length ? "true" : undefined}>
-                    <a class="tile" data-tile href={`/logos/${l.id}`} aria-label={`Voir le logo ${l.name}`} tabindex={i >= logos.length ? -1 : undefined} style={`background:${l.bg};color:${l.color}`}>
-                        <img class="mock-img" src={l.mockups[0].src} alt="" loading="lazy" decoding="async" />
-                        <span class="mark"><Fragment set:html={l.svg} /></span>
-                        <Fragment set:html={l.word} />
-                        <span class="t-mono see">Voir le logo →</span>
-                    </a>
-                    <div class="body">
-                        <div class="top">
-                            <a class="t-mono name-link" href={`/logos/${l.id}`} tabindex={i >= logos.length ? -1 : undefined}>{l.name}</a>
-                            <span class="t-mono badge">{l.metier}</span>
-                        </div>
-                        <p class="t-small c-mid idea">{l.idea}</p>
-                        {live ? (
-                            <div class="buys">
-                                <button type="button" class="buy t-mono" data-logo={l.id} data-licence="exclusif" data-label={`Logo ${l.name} — exclusif`}><span>Exclusif</span><strong>{l.excl}</strong></button>
-                                <button type="button" class="buy alt t-mono" data-logo={l.id} data-licence="non-exclusif" data-label={`Logo ${l.name} — non exclusif`}><span>Non exclusif</span><strong>{l.nonExcl}</strong></button>
-                            </div>
-                        ) : (
-                            <>
-                                <div class="prices">
-                                    <p class="t-small"><span class="c-low">Exclusif</span> <strong>{l.excl}</strong></p>
-                                    <p class="t-small"><span class="c-low">Non exclusif</span> <strong>{l.nonExcl}</strong></p>
-                                </div>
-                                <a class="buy t-mono" href={mail(l.name)}>Choisir ce logo</a>
-                            </>
-                        )}
-                    </div>
-                </article>
-            ))}
-        </div>
+            <Folders live={live} strip />
         </div>
         <div class="l-controls">
             <button type="button" class="l-btn" data-lprev aria-label="Logo précédent">←</button>
             <button type="button" class="l-btn l-pause" data-ltoggle aria-label="Mettre le défilement en pause"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>
             <button type="button" class="l-btn" data-lnext aria-label="Logo suivant">→</button>
-            <p class="t-mono c-low l-help">Glissez, ou survolez un logo pour l’arrêter</p>
+            <p class="t-mono c-low l-help">Glissez, ou ouvrez un dossier pour l’arrêter</p>
         </div>
     </div>}
     <div class="content">
@@ -83,41 +52,23 @@ const list = [...logos, ...logos]
 </section>
 
 <script>
-
-    // Petite animation quand on clique sur un logo.
-    function initTiles() {
-        document.querySelectorAll<HTMLAnchorElement>("[data-tile]").forEach((t) => {
-            if (t.dataset.init) return
-            t.dataset.init = "1"
-            t.addEventListener("click", (e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey) return
-                e.preventDefault()
-                setTimeout(() => { location.href = t.href }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520)
-                t.classList.remove("play")
-                void t.offsetWidth
-                t.classList.add("play")
-            })
-            t.addEventListener("animationend", (e) => { if (e.target === t.querySelector(".mark")) t.classList.remove("play") })
-        })
-    }
-    document.addEventListener("astro:page-load", initTiles)
-
     // Défilement automatique des logos (glisser, pause, flèches)
     function initLogoCarousel() {
         const wrap = document.querySelector<HTMLElement>("[data-lcar]")
         if (!wrap || wrap.dataset.init) return
         wrap.dataset.init = "1"
         const sc = wrap.querySelector<HTMLElement>("[data-lscroller]")!
-        const track = sc.querySelector<HTMLElement>(".grid")!
-        const step = () => (sc.querySelector<HTMLElement>(".card")!.offsetWidth + 16)
-        const half = () => track.scrollWidth / 2
+        const track = sc.querySelector<HTMLElement>("[data-strip]")!
+        const cards = [...track.querySelectorAll<HTMLElement>("[data-folder]")]
+        const step = () => cards[1].offsetLeft - cards[0].offsetLeft
+        const half = () => cards[cards.length / 2].offsetLeft - cards[0].offsetLeft
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
         let stopped = reduce, hover = false, dragging = false, resumeAt = 0, pos = 0, last = 0
         const btn = wrap.querySelector<HTMLButtonElement>("[data-ltoggle]")!
         const setStopped = (v: boolean) => { stopped = v; wrap.classList.toggle("stopped", v); btn.setAttribute("aria-label", v ? "Relancer le défilement" : "Mettre le défilement en pause") }
         setStopped(stopped)
         const wrapPos = () => { const h = half(); if (sc.scrollLeft >= h) sc.scrollLeft -= h; else if (sc.scrollLeft <= 0) sc.scrollLeft += h }
-        const modalOpen = () => !!document.querySelector("dialog[open]")
+        const modalOpen = () => !!document.querySelector("dialog[open]") || !!track.querySelector(".open") // un dossier ouvert : on ne bouge plus
         function tick(t: number) {
             const dt = last ? Math.min(64, t - last) : 16; last = t
             if (!stopped && !hover && !dragging && !modalOpen() && t > resumeAt) {
@@ -136,8 +87,8 @@ const list = [...logos, ...logos]
         sc.addEventListener("wheel", () => pauseFor(3000), { passive: true })
         sc.addEventListener("scroll", () => { if (dragging) wrapPos() }, { passive: true })
         let sx = 0, sl = 0, moved = 0
-        sc.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || (e.target as HTMLElement).closest("button,a")) return; dragging = true; moved = 0; sx = e.clientX; sl = sc.scrollLeft; sc.setPointerCapture(e.pointerId) })
-        sc.addEventListener("pointermove", (e) => { if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d)); if (moved > 4) sc.classList.add("dragging"); sc.scrollLeft = sl - d; wrapPos() })
+        sc.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || (e.target as HTMLElement).closest("button,a")) return; dragging = true; moved = 0; sx = e.clientX; sl = sc.scrollLeft })
+        sc.addEventListener("pointermove", (e) => { if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d)); if (moved <= 4) return; if (!sc.classList.contains("dragging")) { sc.classList.add("dragging"); sc.setPointerCapture(e.pointerId) } sc.scrollLeft = sl - d; wrapPos() })
         const end = () => { if (!dragging) return; dragging = false; setTimeout(() => sc.classList.remove("dragging"), 0); pauseFor(2500) }
         sc.addEventListener("pointerup", end); sc.addEventListener("pointercancel", end)
         const go = (dir: number) => { pauseFor(3500); sc.scrollBy({ left: dir * step(), behavior: reduce ? "auto" : "smooth" }); setTimeout(wrapPos, 600) }
@@ -159,13 +110,11 @@ const list = [...logos, ...logos]
     .title-row .t-h1 { max-width: 760px; }
     .intro { width: 420px; }
 
-    .grid { display: flex; gap: 16px; width: max-content; padding: 8px 6vw; }
-    .grid .card { width: 380px; flex: none; }
     .l-wrap { width: 100%; display: flex; flex-direction: column; gap: 24px; margin: -16px 0; }
     .l-scroller { overflow-x: auto; scrollbar-width: none; cursor: grab; outline: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
     .l-scroller::-webkit-scrollbar { display: none; }
     .l-scroller.dragging { cursor: grabbing; }
-    .l-scroller.dragging .card { pointer-events: none; }
+    .l-scroller.dragging :global([data-folder]) { pointer-events: none; }
     .l-controls { width: 100%; max-width: 1344px; margin: 0 auto; padding: 0 72px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; }
     .l-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--high); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color .3s var(--ease), color .3s var(--ease); }
     .l-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -175,43 +124,9 @@ const list = [...logos, ...logos]
     .l-wrap.stopped .l-pause .i-play { display: inline; }
     .l-wrap.stopped .l-pause .i-pause { display: none; }
     .l-help { margin-left: 12px; }
-    .card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--surface); transition: border-color .4s var(--ease), transform .6s var(--ease); }
-    .card:hover { border-color: var(--line-strong); transform: translateY(-4px); }
-    .tile { position: relative; overflow: hidden; width: 100%; padding: 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; aspect-ratio: 16 / 11; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-    .tile :global(.w) { line-height: 1.1; display: inline-block; }
-    .tile { text-decoration: none; }
-    .see { position: absolute; right: 14px; bottom: 12px; padding: 6px 10px; background: rgba(7, 8, 10, .72); color: #fff; opacity: 0; transform: translateY(6px); transition: opacity .3s var(--ease), transform .3s var(--ease); }
-    .tile:hover .see, .tile:focus-visible .see { opacity: 1; transform: none; }
-    .mock-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .5s var(--ease), transform .9s var(--ease); z-index: 1; }
-    .see { z-index: 2; }
-    @media (hover: hover) { .tile:hover .mock-img { opacity: 1; transform: none; } }
-    .name-link { color: var(--high); text-decoration: none; border-bottom: 1px solid transparent; }
-    .name-link:hover { color: var(--accent); border-color: var(--accent); }
-    .mark { display: inline-flex; transition: transform .6s var(--ease); }
-    .tile:hover .mark { transform: scale(1.06) translateY(-3px); }
-    .tile::after { content: ""; position: absolute; left: 50%; top: 42%; width: 0; height: 0; border-radius: 50%; border: 1.5px solid currentColor; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
-    .tile.play .mark { animation: logo-pop .9s var(--ease); }
-    .tile.play :global(.w) { animation: word-bounce .9s var(--ease); }
-    .tile.play::after { animation: logo-ripple .9s ease-out; }
-    @keyframes logo-pop { 0% { transform: scale(1) rotate(0); } 25% { transform: scale(.82) rotate(-10deg); } 55% { transform: scale(1.18) rotate(6deg); } 80% { transform: scale(.97) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
-    @keyframes word-bounce { 0%, 20% { transform: translateY(0); opacity: 1; } 40% { transform: translateY(10px); opacity: 0; } 41% { transform: translateY(-10px); opacity: 0; } 70% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(0); } }
-    @keyframes logo-ripple { 0% { width: 0; height: 0; opacity: .6; } 100% { width: 440px; height: 440px; opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .tile.play .mark, .tile.play :global(.w), .tile.play::after { animation: none; } .tile:hover .mark { transform: none; } }
-    .body { padding: 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .badge { padding: 5px 9px; border: 1px solid var(--line-strong); color: var(--mid); white-space: nowrap; }
-    .idea { flex: 1; }
-    .prices { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
-    .prices strong { color: var(--accent); font-weight: 600; }
-    .buy { display: block; text-align: center; padding: 16px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; transition: background .3s var(--ease), color .3s var(--ease); }
-    .buy:hover { background: var(--accent); color: var(--on-accent); }
-    .buys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .buys .buy { width: 100%; padding: 14px 8px; background: transparent; cursor: pointer; }
-    .buys .buy { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .buys .buy strong { font-weight: 600; font-size: 15px; letter-spacing: 0.02em; }
-    .buys .buy:first-child { background: var(--accent); color: var(--on-accent); }
-    .buys .buy:first-child:hover { filter: brightness(1.1); }
-
+    .seg { align-self: flex-start; display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 8px; }
+    .seg button { border: 0; background: none; border-radius: 5px; min-height: 44px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+    .seg [aria-pressed="true"] { background: var(--high); color: var(--bg); }
 
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
     .foot p { max-width: 640px; }
@@ -226,7 +141,6 @@ const list = [...logos, ...logos]
         .logos { padding: 96px 0; }
         .content { padding: 0 20px; gap: 40px; }
         .intro { width: 100%; }
-        .grid .card { width: 82vw; }
         .l-controls { padding: 0 20px; }
         .l-help { display: none; }
     }
