@@ -1,0 +1,111 @@
+---
+// Boutique : chaque logo est rangé dans un dossier qui s'ouvre au clic et laisse sortir ses mises en situation.
+import { logos } from "../data/logos"
+const { live = false } = Astro.props as { live?: boolean }
+const teintes: Record<string, string> = { orbe: "#7c93ff", "fil-dor": "#e5bd62", braise: "#f2743c", aurore: "#ecb48c", terra: "#b9b4a6", lueur: "#e29da6" }
+// Feuilles : versions légères (800 × 600) des mises en situation, dans /assets/logos/feuilles
+const feuilles = (l: (typeof logos)[number]) => l.mockups.slice(0, 3).reverse().map((m) => m.src.replace("/logos/", "/logos/feuilles/"))
+---
+<div class="w" data-folders>
+    <div class="seg" role="group" aria-label="Type de licence">
+        <button type="button" data-lic="exclusif" aria-pressed="true">Exclusif</button>
+        <button type="button" data-lic="non-exclusif" aria-pressed="false">Non exclusif</button>
+    </div>
+    <div class="folders">
+        {logos.map((l) => (
+            <article class="folder" style={`--f:${teintes[l.id] ?? "#c9c4b8"}`} data-folder={l.name} data-exclusif={l.excl} data-non-exclusif={l.nonExcl}>
+                <div class="back"></div>
+                {feuilles(l).map((src, i) => <div class={`sheet s${i}`}><img src={src} alt="" loading="lazy" decoding="async" width="800" height="600" /></div>)}
+                <div class="front">
+                    <div class="label" style={`background:${l.bg};color:${l.color}`}><Fragment set:html={l.svg} /><Fragment set:html={l.word} /></div>
+                    <div class="row">
+                        <div><h2><a href={`/logos/${l.id}`} aria-label={`Voir le logo ${l.name} en détail`}>{l.name}</a></h2><p>{l.metier}</p></div>
+                        <p class="price" data-price aria-live="polite">{l.excl}</p>
+                    </div>
+                    <div class="acts">
+                        <button type="button" class="btn ghost" data-open aria-expanded="false" aria-label={`Ouvrir le dossier ${l.name}`}>Ouvrir</button>
+                        {live
+                            ? <button type="button" class="btn" data-buy data-logo={l.id} data-licence="exclusif" data-label={`Logo ${l.name} — exclusif`} aria-label={`Acheter le logo ${l.name}`}>Acheter</button>
+                            : <a class="btn" data-buy href={`mailto:contact@graceothmane.fr?subject=${encodeURIComponent(`Logo ${l.name}`)}`}>Choisir</a>}
+                    </div>
+                </div>
+            </article>
+        ))}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const wrap = document.querySelector<HTMLElement>("[data-folders]")
+        if (!wrap || wrap.dataset.init) return
+        wrap.dataset.init = "1"
+        const all = [...wrap.querySelectorAll<HTMLElement>("[data-folder]")]
+        const lics = [...wrap.querySelectorAll<HTMLButtonElement>("[data-lic]")]
+        // Exclusif / non exclusif : change le prix affiché ET la licence envoyée au paiement
+        lics.forEach((b) => b.addEventListener("click", () => {
+            const lic = b.dataset.lic!
+            lics.forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
+            all.forEach((f) => {
+                f.querySelector("[data-price]")!.textContent = f.getAttribute(`data-${lic}`)
+                const buy = f.querySelector<HTMLElement>("button[data-buy]")
+                if (buy) { buy.dataset.licence = lic; buy.dataset.label = `Logo ${f.dataset.folder} — ${lic.replace("-", " ")}` }
+            })
+        }))
+        all.forEach((f) => {
+            f.addEventListener("click", (e) => {
+                if ((e.target as HTMLElement).closest("a, [data-buy]")) return
+                const open = !f.classList.contains("open")
+                all.forEach((o) => {
+                    const on = o === f && open
+                    o.classList.toggle("open", on)
+                    const b = o.querySelector<HTMLElement>("[data-open]")!
+                    b.textContent = on ? "Refermer" : "Ouvrir"
+                    b.setAttribute("aria-expanded", String(on))
+                    b.setAttribute("aria-label", `${on ? "Refermer" : "Ouvrir"} le dossier ${o.dataset.folder}`)
+                })
+            })
+            f.addEventListener("pointermove", (e) => {
+                const r = f.getBoundingClientRect()
+                f.style.setProperty("--x", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(2))
+                f.style.setProperty("--y", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(2))
+            })
+            f.addEventListener("pointerleave", () => { f.style.setProperty("--x", "0"); f.style.setProperty("--y", "0") })
+        })
+    })
+</script>
+
+<style>
+.w{width:100%;max-width:1344px;margin:0 auto;padding:0 72px}
+
+.seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:8px;margin-top:20px}
+.seg button{border:0;background:none;border-radius:5px;min-height:44px;padding:0 18px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--high);color:var(--bg)}
+.folders{--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:150px 32px;margin-top:150px}
+.folder{position:relative;padding-top:46px;perspective:1100px;color:#15110d;cursor:pointer;display:flex;-webkit-tap-highlight-color:transparent}
+.folder.open{z-index:3}
+.back{position:absolute;inset:22px 0 0;background:color-mix(in srgb,var(--f) 74%,#000);border-radius:0 10px 10px 10px}
+.back::before{content:"";position:absolute;left:0;bottom:calc(100% - 1px);width:44%;height:23px;background:inherit;border-radius:10px 10px 0 0}
+.sheet{position:absolute;left:5%;width:90%;top:34px;aspect-ratio:4/3;padding:7px;background:#fff;border-radius:4px;box-shadow:0 2px 10px #0004;transition:transform .7s var(--spring),translate .25s ease-out;transform-origin:50% 100%}
+.sheet img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
+.s0{transform:translateY(-4px)}.s1{transform:translateY(0)}.s2{transform:translateY(4px)}
+.s1{transition-delay:.05s}.s2{transition-delay:.1s}
+.front{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;background:linear-gradient(color-mix(in srgb,var(--f) 90%,#fff),var(--f) 30%);border-radius:10px;padding:18px;transform-origin:50% 100%;transition:transform .6s var(--spring);box-shadow:0 -1px 8px #0003}
+.label{height:170px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+.label :global(svg){max-height:86px;width:auto}.label :global(.w){line-height:1.1}
+.row{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.folder h2,.price{font-family:var(--f-display);font-variation-settings:"opsz" 72;font-weight:900;line-height:.9;text-transform:uppercase;margin:0}.folder h2{font-size:32px}.folder h2 a:hover{text-decoration:underline;text-decoration-thickness:2px}.folder .row p{font-size:15px;margin-top:4px}.folder .row .price{font-size:46px;margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border:0;border-radius:4px;background:#15110d;color:#fff;font-weight:600;padding:12px 10px;cursor:pointer}.btn:hover{opacity:.88}.acts .ghost{background:none;color:#15110d;box-shadow:inset 0 0 0 1.5px #15110d}
+@media(hover:hover){.folder:not(.open):hover .front{transform:rotateX(-9deg)}
+.folder:not(.open):hover .s0{transform:translate(-2%,-46px) rotate(-4deg)}.folder:not(.open):hover .s1{transform:translate(2%,-32px) rotate(3deg)}.folder:not(.open):hover .s2{transform:translateY(-18px) rotate(-1deg)}}
+.open .front{transform:rotateX(-20deg)}
+.open .s0{transform:translate(-6%,-172px) rotate(-8deg)}.open .s1{transform:translate(6%,-146px) rotate(6deg)}.open .s2{transform:translate(-1%,-112px) rotate(-2deg)}
+.open .sheet{animation:flutter .9s var(--out)}
+.open .s1{animation-delay:.05s}.open .s2{animation-delay:.1s}
+@keyframes flutter{45%{transform:translate(0,-196px) rotate(5deg)}}
+.open .s0{translate:calc(var(--x,0)*16px) calc(var(--y,0)*8px)}.open .s1{translate:calc(var(--x,0)*-12px) calc(var(--y,0)*6px)}.open .s2{translate:calc(var(--x,0)*7px) calc(var(--y,0)*4px)}
+
+@media(max-width:1199.98px){.w{padding:0 48px}.folders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:809.98px){.w{padding:0 20px}.folders{grid-template-columns:minmax(0,400px);justify-content:center}}
+@media(prefers-reduced-motion:reduce){.folder,.folder *{animation:none!important;transition:none!important}}
+</style>

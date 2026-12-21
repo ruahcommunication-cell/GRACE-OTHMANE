@@ -89,6 +89,14 @@ import SubmitButton from "../components/SubmitButton.astro"
 <script>
     // Envoi sans quitter la page, avec les états du bouton Framer (envoi, envoyé, échec)
     document.addEventListener("astro:page-load", () => {
+        // Arrivée depuis un ticket de la page Packs : /contact?pack=Identité → le message est déjà commencé
+        const pack = new URLSearchParams(location.search).get("pack")
+        const texte = document.querySelector<HTMLTextAreaElement>("form[name=contact] textarea")
+        if (pack && ["Essentiel", "Identité", "Signature"].includes(pack) && texte && !texte.value) {
+            texte.value = `Bonjour Grace, je souhaite un devis pour le pack ${pack}.\n\nMa marque : \nMon projet : \nMes délais : `
+            const budget = document.querySelector<HTMLSelectElement>("form[name=contact] select[name=Budget]")
+            if (budget) budget.selectedIndex = pack === "Essentiel" ? 1 : 2
+        }
         document.querySelectorAll<HTMLFormElement>("form[data-netlify]").forEach((form) => {
             if (form.dataset.ready) return
             form.dataset.ready = "1"

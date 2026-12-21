@@ -34,6 +34,7 @@ p("- / : accueil (tunnel 3D des projets, motion design, super-pouvoirs, logos à
 p("- /work : tous les projets — chaque projet a sa page /work/<identifiant> (liste plus bas)")
 p("- /about : à propos, parcours professionnel, formations, CV à télécharger")
 p("- /tarifs : les packs (menu « Packs »)")
+p("- /boutique : la boutique de logos prêts à l'emploi, tous les logos avec leurs prix")
 p("- /logos/<identifiant> : un logo prêt à l'emploi de la boutique")
 p("- /kit : kit pour les graphistes")
 p("- /brief : questionnaire de brief pour démarrer un projet")

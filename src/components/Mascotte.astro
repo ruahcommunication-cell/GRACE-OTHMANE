@@ -1,7 +1,9 @@
 ---
 // Assistant vocal ElevenLabs : une bulle ronde noir améthyste (noir et violet fondus) avec des yeux qui suivent la souris
+import tarifs from "../content/tarifs.json"
+const grille = JSON.stringify({ packs: tarifs.packs.map(({ name, price, delay, items }) => ({ name, price, delay, items })), options: tarifs.options })
 ---
-<div id="ruah-mascotte" aria-live="polite" transition:persist="ruah-mascotte">
+<div id="ruah-mascotte" data-tarifs={grille} aria-live="polite" transition:persist="ruah-mascotte">
   <button id="ruah-m-btn" type="button" aria-label="Parler avec l'assistant de ruah studio">
     <span id="ruah-m-ring"></span>
     <canvas id="ruah-m-cv" width="440" height="440"></canvas>
@@ -237,6 +239,93 @@
       ? "La page " + p + " est affichée, section « " + section + " » à l'écran."
       : "La page " + p + " est affichée (section « " + section + " » introuvable, haut de page).";
   }
+  // --- Les actions de l'assistant : il estime et prépare, mais c'est toujours le visiteur qui envoie ---
+  const plain = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").toLowerCase().replace(/\s+/g, " ").trim();
+  const words = (v) => plain(v).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["une", "des", "les", "pour", "avec", "pack"].includes(w));
+  const amount = (v) => parseInt(String(v).replace(/\s/g, "").match(/\d+/)?.[0] ?? "0", 10);
+  const euros = (n) => n.toLocaleString("fr-FR") + " €";
+  const asList = (v) => (Array.isArray(v) ? v : String(v ?? "").split(/[,;]/)).map((x) => String(x).trim()).filter(Boolean);
+  function estimate(params) {
+    const g = JSON.parse(root.dataset.tarifs || "{}");
+    const wanted = String(params?.pack ?? "").trim();
+    const pack = wanted ? g.packs.find((p) => plain(wanted).includes(plain(p.name))) : null;
+    if (wanted && !pack) return { error: "Pack inconnu : « " + wanted + " ». Les packs sont : " + g.packs.map((p) => p.name).join(", ") + "." };
+    const found = [], unknown = [];
+    for (const o of asList(params?.options)) {
+      const w = words(o);
+      const best = g.options.map((x) => ({ x, n: w.filter((k) => words(x.name).some((m) => m.startsWith(k) || k.startsWith(m))).length })).sort((a, b) => b.n - a.n)[0];
+      if (best && best.n > 0) { if (!found.includes(best.x)) found.push(best.x); } else unknown.push(o);
+    }
+    if (!pack && !found.length) return { error: "Rien à estimer : il faut un pack ou une option du site." + (unknown.length ? " Sans tarif : " + unknown.join(", ") + "." : "") };
+    const once = found.filter((o) => !/mois/.test(o.price)), monthly = found.filter((o) => /mois/.test(o.price));
+    const lines = [...(pack ? ["Pack " + pack.name + " : à partir de " + pack.price] : []), ...found.map((o) => o.name + " : " + o.price)];
+    const total = (pack ? amount(pack.price) : 0) + once.reduce((n, o) => n + amount(o.price), 0);
+    return { pack, lines, total, monthly: monthly.reduce((n, o) => n + amount(o.price), 0), unknown };
+  }
+  const totalText = (e) => [e.total ? "à partir de " + euros(e.total) : "", e.monthly ? euros(e.monthly) + " par mois" : ""].filter(Boolean).join(", plus ");
+  function estimer(params) {
+    const e = estimate(params);
+    if (e.error) return e.error;
+    return "Estimation indicative, " + totalText(e) + ". Détail : " + e.lines.join(" ; ") + "."
+      + (e.pack ? " Délai du pack : " + e.pack.delay + ". Le pack contient déjà : " + e.pack.items.join(" ; ") + "." : "")
+      + (e.unknown.length ? " Sans tarif sur le site, à voir avec Grace : " + e.unknown.join(", ") + "." : "")
+      + " Précise que seul le devis de Grace, gratuit, fixe le prix.";
+  }
+  // Remplit un champ sans jamais écraser ce que le visiteur a écrit lui-même
+  function fill(form, name, value) {
+    const el = form.elements[name];
+    if (!el || value == null || value === "") return false;
+    if (el.tagName === "SELECT") {
+      const opt = Array.from(el.options).find((o) => plain(o.text).startsWith(plain(value))) || Array.from(el.options).find((o) => plain(o.text).includes(plain(value)));
+      if (!opt) return false;
+      el.value = opt.value;
+    } else {
+      if (el.value && el.value !== el.dataset.ruah) return false;
+      el.value = value;
+      if (el.value !== String(value).replace(/\r/g, "")) { el.value = ""; return false; }
+      el.dataset.ruah = el.value;
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+  async function openForm(name) {
+    if (!(await openPath("/contact"))) return null;
+    const form = document.querySelector('form[name="' + name + '"]');
+    if (form) window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 100, behavior: "smooth" });
+    return form;
+  }
+  const localDay = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  async function preparerRdv(params) {
+    const p = params || {};
+    const form = await openForm("rdv");
+    if (!form) return "Le formulaire de rendez-vous n'a pas pu s'ouvrir. Propose d'écrire à contact@graceothmane.fr.";
+    const todo = [], done = [];
+    const d = String(p.date ?? "").trim();
+    if (!d) todo.push("la date");
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d <= localDay(new Date())) todo.push("la date (« " + d + " » n'est pas une date à venir)");
+    else (fill(form, "Date", d) ? done : todo).push("la date");
+    for (const [field, value, label] of [["Creneau", p.creneau, "le créneau"], ["Format", p.format, "le format"], ["Sujet", p.sujet, "le sujet"]]) if (value) (fill(form, field, value) ? done : todo).push(label);
+    if (!p.creneau) todo.push("le créneau");
+    if (!p.format) todo.push("le format");
+    return "Le formulaire de rendez-vous est à l'écran. Rempli : " + (done.join(", ") || "rien encore") + ". Reste à vérifier ou à compléter par le visiteur : " + ["son nom", "son e-mail", ...todo].join(", ") + ". RIEN N'EST ENVOYÉ : il doit cliquer sur « Demander un rendez-vous », puis Grace confirme par e-mail.";
+  }
+  async function preparerDevis(params) {
+    const p = params || {};
+    const form = await openForm("contact");
+    if (!form) return "Le formulaire n'a pas pu s'ouvrir. Propose d'écrire à contact@graceothmane.fr.";
+    const e = p.pack || asList(p.options).length ? estimate(p) : null;
+    const ok = e && !e.error;
+    const msg = [p.projet, p.delai && "Délai souhaité : " + p.delai, ok && "Demande de devis : " + e.lines.join(" ; "), ok && "Estimation indicative vue avec l'assistant : " + totalText(e), ok && e.unknown.length && "À chiffrer : " + e.unknown.join(", ")].filter(Boolean).join("\n");
+    const done = [];
+    if (fill(form, "Message", msg)) done.push("la description du projet");
+    if (fill(form, "Besoin", p.besoin)) done.push("le besoin");
+    if (fill(form, "Entreprise", p.entreprise)) done.push("l'entreprise");
+    if (ok && e.total && fill(form, "Budget", e.total < 1000 ? "Moins de" : e.total <= 3000 ? "1 000" : "Plus de")) done.push("le budget");
+    return "Le formulaire de demande de devis est à l'écran. Rempli : " + (done.join(", ") || "rien (le visiteur avait déjà écrit)") + "." + (e?.error ? " " + e.error : "") + " Le visiteur doit relire, ajouter son nom et son e-mail, puis cliquer sur « Envoyer le message ». RIEN N'EST ENVOYÉ pour l'instant. Grace répond ensuite avec un devis gratuit.";
+  }
+  // Une action qui échoue ne doit jamais couper la conversation
+  const safe = (fn) => async (params) => { try { return await fn(params); } catch (e) { return "L'action n'a pas fonctionné. Propose d'écrire à contact@graceothmane.fr."; } };
+
   let token = 0;
   async function start() {
     const my = ++token;
@@ -247,7 +336,7 @@
       const c = await Conversation.startSession({
         agentId: AGENT_ID,
         connectionType: "webrtc",
-        clientTools: { montrer_sur_le_site: (params) => guide(params) },
+        clientTools: { montrer_sur_le_site: safe(guide), estimer_devis: safe(estimer), preparer_rendez_vous: safe(preparerRdv), preparer_demande_devis: safe(preparerDevis) },
         onConnect: () => { if (my !== token) return; mode = "listening"; setState("listening", "Je vous écoute…"); },
         onModeChange: ({ mode: m }) => {
           if (my !== token) return;
@@ -259,6 +348,7 @@
       });
       if (my !== token) { try { await c.endSession(); } catch (e) {} return; }
       conv = c;
+      try { c.sendContextualUpdate("Nous sommes le " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " (" + localDay(new Date()) + ")."); } catch (e) {}
       tellPage();
     } catch (e) {
       if (my === token) stopUI(e && e.name === "NotAllowedError" ? "Autorisez le micro pour me parler" : "Oups, réessayez dans un instant");

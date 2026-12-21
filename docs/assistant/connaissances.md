@@ -13,6 +13,7 @@
 - /work : tous les projets — chaque projet a sa page /work/<identifiant> (liste plus bas)
 - /about : à propos, parcours professionnel, formations, CV à télécharger
 - /tarifs : les packs (menu « Packs »)
+- /boutique : la boutique de logos prêts à l'emploi, tous les logos avec leurs prix
 - /logos/<identifiant> : un logo prêt à l'emploi de la boutique
 - /kit : kit pour les graphistes
 - /brief : questionnaire de brief pour démarrer un projet
