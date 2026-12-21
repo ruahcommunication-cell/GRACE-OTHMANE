@@ -92,11 +92,11 @@
 - L'histoire : Pour le premier volume d’Aube Radieuse, magazine beauté, j’ai composé une mise en page éditoriale : portraits en noir et blanc, grands titres, aplats vert émeraude et pages maquillage aux couleurs vives. Le magazine met en avant une beauté naturelle et une consommation responsable.
 - Livré : Magazine, Vol. 01
 
-### Patisserie Yohan (2026) — page /work/patisserie-yohan
+### Pâtisserie Yohan (2026) — page /work/patisserie-yohan
 - Discipline : Identité visuelle, Papeterie
 - Ce que Grace a fait : Logotype, papeterie, packaging
 - En une phrase : Une identité chaleureuse, couleur croûte dorée, pour une pâtisserie artisanale.
-- L'histoire : Pour la Patisserie Yohan, j’ai créé un logotype en capitales condensées et une papeterie dans des tons kraft et terre cuite : sacs à baguette, cartes de visite, sachets et supports de présentation, pensés pour rappeler la chaleur du pain sorti du four.
+- L'histoire : Pour la Pâtisserie Yohan, j’ai créé un logotype en capitales condensées et une papeterie dans des tons kraft et terre cuite : sacs à baguette, cartes de visite, sachets et supports de présentation, pensés pour rappeler la chaleur du pain sorti du four.
 - Livré : Logotype, sacs à pain, cartes de visite et papeterie
 
 ### CEFC (2023) — page /work/cefc
@@ -178,6 +178,44 @@ Logos déjà dessinés, vendus en licence non exclusive (moins cher, d'autres pe
 - Terra — pour : Torréfacteur — non exclusif 69 €, exclusif 150 € — page /logos/terra — idée : Des collines vues à travers le rond d'une tasse : l'origine du café, de la terre jusqu'au torréfacteur.
 - Lueur — pour : Maquillage — non exclusif 49 €, exclusif 150 € — page /logos/lueur — idée : Un poudrier ouvert dont le miroir capte la lumière. Les reflets rappellent le geste du pinceau sur la pommette.
 
+### Ce qui est inclus avec un logo de la boutique
+- Grace adapte le logo au nom du client et livre tous les fichiers sous 48 h.
+- Formats livrés : SVG, PNG et PDF.
+- Exclusif : le logo est retiré de la boutique et les droits sont cédés à l'acheteur. Non exclusif : moins cher, idéal pour démarrer, mais d'autres peuvent acheter le même logo.
+- Chaque logo a sa page avec des mises en situation (carte de visite, tote bag, sac kraft, doypack, écran de téléphone).
+
+## Kit Identité Visuelle pour graphistes (page /kit)
+- Une charte graphique de 22 pages prête à remplir, pour Canva ou Figma, dès 19 €.
+- Pour les graphistes qui veulent livrer à leurs clients une identité au rendu pro sans repartir de zéro.
+
+## Comment se passe un projet avec Grace
+- 1. Premier échange : le visiteur remplit le brief (/brief) ou écrit / prend rendez-vous (/contact). Rendez-vous en visio, par téléphone ou à Paris, le matin, l'après-midi ou en fin de journée.
+- 2. Devis gratuit et personnalisé, valable 30 jours. Les prix des packs sont des « à partir de ».
+- 3. Acompte de 40 % à la signature du devis, solde à la livraison.
+- 4. Création : pistes créatives (2 dans le pack Essentiel), puis séries de retouches (2 en Essentiel, 3 en Signature). Une série de retouches en plus coûte 60 €.
+- 5. Livraison : fichiers prêts pour le web et l'impression. Les fichiers sources et les droits d'utilisation sont remis après le paiement complet.
+- Grace travaille depuis Paris, et aussi à distance pour des clients en France et à l'international.
+
+## Questions fréquentes (réponses à donner)
+- « Quel pack choisir ? » Essentiel pour lancer sa marque proprement avec un petit budget ; Identité si la marque doit être cohérente partout (charte, cartes de visite, kit réseaux sociaux) — c'est le plus choisi ; Signature pour se démarquer avec une mascotte ou un logo animé et un support en plus.
+- « Combien de temps ? » Environ 2 semaines en Essentiel, 3 à 4 semaines en Identité, 4 à 6 semaines en Signature. Un logo de la boutique : 48 h.
+- « Je n'ai pas beaucoup de budget. » La boutique de logos prêts à l'emploi commence à 49 € en non exclusif.
+- « Je ne veux qu'un logo animé / une mascotte / un flyer. » C'est possible à la carte : voir les options (animation du logo 250 €, mascotte dès 450 €, flyer ou affiche dès 150 €, menu de restaurant dès 250 €).
+- « Est-ce que Grace gère mes réseaux sociaux ? » Il propose des visuels réseaux sociaux : 8 par mois pour 390 € par mois. Pour la gestion complète des comptes, renvoyer vers Grace.
+- « Est-ce que je serai propriétaire de mon logo ? » Oui : les fichiers sources et les droits d'utilisation sont remis après le paiement complet. Pour la boutique, seule la licence exclusive cède les droits.
+- « Grace est-il disponible pour un poste ? » Oui, il est ouvert aux opportunités : un poste, une collaboration ou un projet. Son CV est sur /about.
+- Pour toute question dont la réponse n'est pas ici (date précise, cas particulier, prix d'un projet sur mesure) : proposer d'écrire à Grace ou de prendre rendez-vous.
+
+## Notions de design à expliquer simplement (culture générale, pas des faits sur Grace)
+- Logo / identité visuelle / branding : le logo est un signe ; l'identité visuelle, c'est tout le système (logo, couleurs, typographies, images, règles d'usage) ; le branding va plus loin : positionnement, valeurs, ton, personnalité de la marque.
+- Charte graphique : le guide qui explique comment utiliser l'identité (tailles, couleurs, typographies, ce qu'il ne faut pas faire), pour que la marque reste cohérente quand d'autres l'utilisent.
+- Types de logos : logotype (le nom écrit dans une typographie travaillée), symbole ou pictogramme (une image seule), monogramme (des initiales), emblème (texte dans une forme, comme un badge), logo combiné (symbole + nom), mascotte (un personnage).
+- Mood board : une planche d'images, couleurs et textures qui fixe l'ambiance avant de dessiner, pour être d'accord sur la direction.
+- Vectoriel (SVG, PDF) : agrandissable à l'infini sans perte, pour l'impression et les enseignes. PNG : image pour le web, avec fond transparent possible.
+- Un bon logo : simple, reconnaissable en petit comme en grand, lisible en une couleur, et qui raconte quelque chose sur la marque.
+- Mockup / mise en situation : une image qui montre le logo sur de vrais supports (sac, carte, écran) pour se projeter.
+- Motion design : du graphisme animé — logo animé, intro vidéo, brand reel pour les réseaux.
+
 ## Parcours
 - Aujourd’hui : Graphiste designer, ruah studio, Paris
 - Sept.–Oct. 2026 : Chargé d’accueil, Institut IFAE, Paris
@@ -194,7 +232,7 @@ Logos déjà dessinés, vendus en licence non exclusive (moins cher, d'autres pe
 
 ## Ce que disent les clients
 - Michael Stansis (Product Manager) : « Nous avons reçu de nombreux compliments sur notre nouveau logo, et c’est grâce à ton talent. Merci Grace ! »
-- Sarah (CEO) : « Le travail créatif de Grâce a vraiment fait la différence. Il a proposé des idées que nous n’aurions jamais envisagées. Chaque projet avec lui a été un plaisir. J’apprécie sa manière de travailler, et il est très gentil. C’est un très bon graphiste, je le recommande. »
-- Stéphane Dorian (Directeur marketing) : « Le graphiste a parfaitement compris notre vision et a su la traduire en un design qui représente parfaitement notre marque. »
-- Laura (Gérante de petite entreprise) : « La communication était fluide avec Grâce : il a toujours été à l’écoute de nos besoins et a adapté ses créations en conséquence. C’était un plaisir de travailler avec toi. Les retours étaient rapides et constructifs, ce qui a rendu le processus agréable. Merci pour tout ! »
+- Sarah (CEO) : « Le travail créatif de Grace a vraiment fait la différence. Il a proposé des idées que nous n’aurions jamais envisagées. Chaque projet avec lui a été un plaisir. J’apprécie sa manière de travailler, et il est très gentil. C’est un très bon graphiste, je le recommande. »
+- Stéphane Dorian (Directeur marketing) : « Grace a parfaitement compris notre vision et a su la traduire en un design qui représente parfaitement notre marque. »
+- Laura (Gérante de petite entreprise) : « La communication était fluide avec Grace : il a toujours été à l’écoute de nos besoins et a adapté ses créations en conséquence. C’était un plaisir de travailler avec toi. Les retours étaient rapides et constructifs, ce qui a rendu le processus agréable. Merci pour tout ! »
 - Melinda F. (Refonte du profil LinkedIn) : « Un grand merci pour cette superbe mise en valeur de mon profil LinkedIn ! Le travail est précis, soigné et parfaitement adapté à mon domaine. Grâce à cette prestation, mon profil reflète enfin qui je suis professionnellement. »
