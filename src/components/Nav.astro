@@ -8,10 +8,10 @@ const links = [
     { href: "/work", label: "Travaux" },
     { href: "/about", label: "À propos" },
     { href: "/tarifs", label: "Packs" },
-    { href: "/#logos", label: "Boutique" },
+    { href: "/boutique", label: "Boutique" },
     { href: "/contact", label: "Contact" },
 ]
-const isCurrent = (h: string) => path === h || (h === "/work" && path.startsWith("/work/"))
+const isCurrent = (h: string) => path === h || (h === "/work" && path.startsWith("/work/")) || (h === "/boutique" && path.startsWith("/logos/"))
 ---
 <nav class="nav" id="site-nav" aria-label="Navigation principale">
     <div class="bar">

@@ -52,23 +52,78 @@
     const r = cv.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 220);
     px = dx / d * f; py = dy / d * f; seenAt = (performance.now() - t0) / 1000;
   }, { passive: true });
-  function eyes(t) {
+  // Les mimiques : sourire, réflexion, surprise, clin d'œil, curiosité
+  // expr = mimique du moment ; elles s'enchaînent toutes seules au repos, et suivent la conversation
+  let expr = "neutral", exprUntil = 0, nextMimic = 3, heardAt = -9, hoverAt = -9;
+  const mimics = ["smile", "think", "wink", "surprise", "curious", "smile", "think"];
+  const k = { joy: 0, thk: 0, sur: 0, wnk: 0, cur: 0 };
+  const btnEl = document.getElementById("ruah-m-btn");
+  btnEl.addEventListener("pointerenter", () => { hoverAt = (performance.now() - t0) / 1000; });
+  function pickExpr(t, vin) {
+    if (vin > 0.06) heardAt = t;
+    if (mode === "speaking") { // en parlant : il sourit, avec un clin d'œil de temps en temps
+      if (expr !== "wink" || t > exprUntil) { expr = "smile"; if (t > nextMimic) { expr = "wink"; exprUntil = t + 0.7; nextMimic = t + 6 + Math.random() * 6; } }
+      return;
+    }
+    if (root.classList.contains("connecting")) { expr = "think"; return; }
+    if (mode === "listening") { // il écoute, puis réfléchit dès que le visiteur se tait
+      expr = t - heardAt > 0.6 && heardAt > 0 && t - heardAt < 12 ? "think" : "neutral"; return;
+    }
+    if (t - hoverAt < 0.6) { expr = "surprise"; exprUntil = t + 1.4; nextMimic = t + 5; return; }
+    if (t - hoverAt < 1.4) { expr = "smile"; return; }
+    if (t > exprUntil) {
+      if (expr !== "neutral") { expr = "neutral"; nextMimic = t + 2.5 + Math.random() * 3.5; }
+      else if (t > nextMimic) { expr = mimics[Math.floor(Math.random() * mimics.length)]; exprUntil = t + 1.6 + Math.random() * 1.2; }
+    }
+  }
+  function eyes(t, vin) {
+    if (!reduce) pickExpr(t, vin);
+    for (const [key, name] of [["joy", "smile"], ["thk", "think"], ["sur", "surprise"], ["wnk", "wink"], ["cur", "curious"]]) {
+      const on = expr === name || (key === "joy" && expr === "wink") ? 1 : 0;
+      k[key] += (on - k[key]) * 0.14;
+    }
     const away = t - seenAt > 4; // personne ne bouge : le regard se promène tout seul
-    const gx = away ? 0.55 * Math.sin(t * 0.5) * Math.sin(t * 0.23 + 1) : px, gy = away ? 0.3 * Math.sin(t * 0.37 + 2) : py;
+    let gx = away ? 0.55 * Math.sin(t * 0.5) * Math.sin(t * 0.23 + 1) : px, gy = away ? 0.3 * Math.sin(t * 0.37 + 2) : py;
+    gx = gx * (1 - k.thk) + 0.65 * k.thk; gy = gy * (1 - k.thk) - 0.85 * k.thk; // il réfléchit : il lève les yeux sur le côté
     ex += (gx - ex) * 0.1; ey += (gy - ey) * 0.1;
     if (t > blinkAt + 0.18) blinkAt = t + 2.2 + Math.random() * 3;
-    const bk = t > blinkAt ? Math.abs(1 - (t - blinkAt) / 0.09) : 1;
+    const bk = t > blinkAt && k.sur < 0.5 ? Math.abs(1 - (t - blinkAt) / 0.09) : 1;
     eh += ((mode === "listening" ? 1.2 : 1) - eh) * 0.12;
-    joy += ((mode === "speaking" ? 1 : 0) - joy) * 0.12;
-    const w = R * 0.17, h = Math.max(w * 0.28, R * 0.46 * eh * bk * (1 - 0.12 * joy * Math.min(1, open / 8)));
+    const joy = k.joy;
+    const w = R * 0.17 * (1 + 0.15 * k.sur);
     ctx.save(); ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(255,255,255,.55)"; ctx.shadowBlur = S * 0.018;
+    ctx.translate(C, C); ctx.rotate(-0.12 * k.cur); ctx.translate(-C, -C); // curieux : il penche un peu la tête
     for (const side of [-1, 1]) {
-      const x = C + ex * R * 0.3 + side * R * 0.25, y = C + ey * R * 0.24 - joy * R * 0.03;
+      const x = C + ex * R * 0.3 + side * R * 0.25, y = C + ey * R * 0.24 - joy * R * 0.03 - k.sur * R * 0.04;
+      const size = 1 + 0.3 * k.sur - 0.22 * k.thk + (side === 1 ? 0.22 : -0.18) * k.cur;
+      const h = Math.max(w * 0.28, R * 0.46 * eh * bk * size * (1 - 0.12 * joy * Math.min(1, open / 8)));
+      const arc = (side === -1 && k.wnk > 0.5) || (k.wnk < 0.5 && joy > 0.5);
       ctx.beginPath();
-      if (joy > 0.5 && bk > 0.5) { // yeux en arc, comme un sourire
+      if (arc && bk > 0.5) { // œil en arc, comme un sourire (ou un clin d'œil)
         ctx.strokeStyle = "#fff"; ctx.lineWidth = w * 0.85; ctx.lineCap = "round";
         ctx.arc(x, y + R * 0.1 - open * 0.006 * R, R * 0.14, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
       } else { ctx.roundRect(x - w / 2, y - h / 2, w, h, w / 2); ctx.fill(); }
+    }
+    // La bouche : petit sourire au repos, sourire ouvert qui suit la voix, « hmm » quand il réfléchit, « o » quand il est surpris
+    const mx = C + ex * R * 0.3, my = C + ey * R * 0.24 + R * 0.36, mw = R * 0.2;
+    const mo = Math.min(1, open / 9) * joy; // 0 = fermée, 1 = grande ouverte
+    ctx.strokeStyle = "#fff"; ctx.lineCap = "round";
+    if (k.sur > 0.5) {
+      ctx.beginPath(); ctx.ellipse(mx, my + R * 0.02, R * 0.085 * k.sur, R * 0.11 * k.sur, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (joy > 0.5) {
+      const hw = mw * 0.9, d = R * (0.05 + 0.12 * mo), top = my - R * 0.02;
+      ctx.beginPath();
+      ctx.moveTo(mx - hw, top - R * 0.025);
+      ctx.quadraticCurveTo(mx, top + R * 0.02, mx + hw, top - R * 0.025);
+      ctx.bezierCurveTo(mx + hw, top + d * 1.1, mx - hw, top + d * 1.1, mx - hw, top - R * 0.025);
+      ctx.closePath(); ctx.fill();
+    } else if (k.thk > 0.5 || k.cur > 0.5) { // bouche en biais, sur le côté : « hmm… »
+      const off = R * 0.08 * k.thk;
+      ctx.beginPath(); ctx.lineWidth = w * 0.5;
+      ctx.moveTo(mx + off - R * 0.09, my - R * 0.01); ctx.lineTo(mx + off + R * 0.07, my - R * 0.04); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.lineWidth = w * 0.55;
+      ctx.arc(mx, my - R * 0.1, R * 0.13, Math.PI * 0.25, Math.PI * 0.75); ctx.stroke();
     }
     ctx.restore();
   }
@@ -132,7 +187,7 @@
     // Petit reflet
     ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = "#fff";
     ctx.beginPath(); ctx.ellipse(C - R * 0.38, C - R * 0.5, R * 0.18, R * 0.08, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    eyes(t);
+    eyes(t, vin);
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
